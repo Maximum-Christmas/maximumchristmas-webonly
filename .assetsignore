@@ -12,3 +12,5 @@ wrangler.jsonc
 .wrangler
 .gitignore
 .jekyll-cache
+.claude
+CLAUDE.md
