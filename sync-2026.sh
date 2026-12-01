@@ -4,7 +4,7 @@
 set -e
 SRC="${1:-../maxxmas-2026}"
 cd "$(dirname "$0")"
-for f in index.html style.css game.js creatures.js powers.js gifts.js levels.json; do
+for f in index.html style.css game.js creatures.js powers.js gifts.js aerodrome.js levels.json; do
   cp "$SRC/$f" "./$f"
 done
 echo "Synced from $SRC @ $(git -C "$SRC" rev-parse --short HEAD)"

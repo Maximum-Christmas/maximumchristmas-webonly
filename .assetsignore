@@ -1,0 +1,12 @@
+.git
+node_modules
+scripts
+package.json
+package-lock.json
+README.md
+sync-2026.sh
+_config.yml
+CNAME
+wrangler.jsonc
+.assetsignore
+.wrangler

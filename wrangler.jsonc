@@ -1,0 +1,11 @@
+{
+  // Studio subdomain for the Aerodrome feedback panel: the same static site
+  // that GitHub Pages serves at maximumchristmas.com, deployed as a Cloudflare
+  // assets-only Worker. Deploy with `npx wrangler deploy` after a sync.
+  "name": "maximum-christmas",
+  "compatibility_date": "2025-01-01",
+  "assets": { "directory": "." },
+  "routes": [
+    { "pattern": "christmas.airshipgames.com", "custom_domain": true }
+  ]
+}
