@@ -20,7 +20,7 @@ const safeStore = { get(){ try{return JSON.parse(localStorage.getItem('maximumCh
 // PREVIEW_MODE is on everywhere except the production domain (staging, localhost). It shows the
 // "Preview any night" picker. In preview, ?date=2026-12-05 pretends it is that day and ?preview=0 shows production behavior.
 const SEASON_START = Date.UTC(2026, 11, 1);
-const PRODUCTION_HOSTS = ['maximumchristmas.com', 'www.maximumchristmas.com'];
+const PRODUCTION_HOSTS = ['maximumchristmas.com', 'www.maximumchristmas.com', 'christmas.airshipgames.com'];
 const urlParams = new URLSearchParams(location.search);
 const PREVIEW_MODE = !PRODUCTION_HOSTS.includes(location.hostname) && urlParams.get('preview') !== '0';
 function seasonToday(){const fake=urlParams.get('date');if(PREVIEW_MODE&&/^\d{4}-\d{2}-\d{2}$/.test(fake||'')){const [y,m,d]=fake.split('-').map(Number);return Date.UTC(y,m-1,d)}const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())}

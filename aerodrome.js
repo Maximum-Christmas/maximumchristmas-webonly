@@ -4,8 +4,12 @@
 // Dim Sum Defender: the panel's login cookie only works same-site.
 const feedbackPanel = (() => {
   const GAME = 'maximum-christmas';
+  // Production subdomain: GitHub Pages can't serve a second domain, so the live
+  // site (maximumchristmas-webonly) is also deployed to Cloudflare there.
+  // Staging subdomain: a custom domain on the Cloudflare staging project.
   const LOADERS = {
-    'christmas.airshipgames.com': 'https://aerodrome.airshipgames.com/widget/v1/loader.js'
+    'christmas.airshipgames.com': 'https://aerodrome.airshipgames.com/widget/v1/loader.js',
+    'christmas-staging.airshipgames.com': 'https://aerodrome-staging.airshipgames.com/widget/v1/loader.js'
   };
   const BRAND_HOSTS = new Set(['maximumchristmas.com', 'www.maximumchristmas.com']);
   const EVENTS_URL = 'https://aerodrome.airshipgames.com/api/v1/events';
