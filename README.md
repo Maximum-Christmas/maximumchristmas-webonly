@@ -78,3 +78,11 @@ It downloads all product images and saves them locally, updating the JSON data t
 
 Created by [the Ministry Of Product](https://ministryofproduct.com)
 
+
+## 2026 layout
+
+- `/` is **Maximum Christmas 2026: Silent Night**. The game's source lives in the `maxxmas-2026` repo. Cloudflare (`maxxmas-2026.matt-326.workers.dev`) serves it as staging.
+- `/2025/` is the archived 2025 site: the home page, both leaderboards and the product images.
+- `/leaderboard.html` and `/real-leaderboard.html` redirect into `/2025/` so old links keep working.
+
+To publish a game update, check it on staging, then run `./sync-2026.sh`. The script copies the game files from `../maxxmas-2026`. Commit and push to `main`.

@@ -13,6 +13,7 @@ exclude:
   - package.json
   - package-lock.json
   - README.md
+  - sync-2026.sh
 
 # Plugins (if using Jekyll)
 plugins: []

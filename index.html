@@ -1,80 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MaximumChristmas - Taking Christmas to 11</title>
-  <meta name="description" content="A daily advent calendar game featuring the most ridiculous Christmas products. Can you spot the real one?">
-  <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <script src="assets/js/snow.js" defer></script>
-  
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PHXN9MC494"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-PHXN9MC494');
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximum Christmas — Silent Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="min-h-screen relative overflow-hidden">
-    <header>
-      <h1>2025 Advent Calendar is Completed!</h1>
-      <div class="homepage-intro">
-        <p>Check out the results below. See you next year!</p>
-      </div>
-    </header>
+<div class="song-bar"><iframe title="Maximum Christmas song on Spotify" src="https://open.spotify.com/embed/track/3oIHTvYZNh5rezFPD5rWZg?utm_source=generator&theme=0" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Maximum Christmas home"><span class="brand-mark">M</span><span>MAXIMUM<br>CHRISTMAS</span></a>
+    <div class="season-tag"><span class="live-dot"></span> SILENT NIGHT · ADVENT SNEAK</div>
+    <div class="top-right"><a class="past-link" href="https://maximumchristmas.com/2025/">🎄 2025 EDITION</a><span class="year">THE GLOBE COLLECTION</span><span class="sound-btn" aria-label="Sound is off">AUDIO OFF</span></div>
+  </header>
 
-    <div class="container">
-      <div class="spotify-section" style="text-align: center; margin-bottom: 3rem; position: relative; z-index: 10;">
-        <p style="font-size: 1.25rem; color: #fff; margin-bottom: 1rem; font-weight: 600;">
-          Here is a song to keep you in the Christmas Spirit until 2026!
-        </p>
-        <iframe 
-          style="border-radius: 12px; max-width: 100%;" 
-          src="https://open.spotify.com/embed/track/3oIHTvYZNh5rezFPD5rWZg?utm_source=generator&theme=0" 
-          width="100%" 
-          height="152" 
-          frameBorder="0" 
-          allowfullscreen="" 
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
-          loading="lazy">
-        </iframe>
-      </div>
-      
-      <div class="leaderboard-section">
-        <div class="leaderboard-header">
-          <h2>🎄 Leaderboards 🎄</h2>
-          <p style="font-size: 1.125rem; font-weight: 600; color: var(--gray-800); margin-bottom: 0.5rem;">Check out the most popular products!</p>
-        </div>
-        
-        <div class="leaderboard-links">
-          <div class="leaderboard-link-card real">
-            <div class="emoji">🎁</div>
-            <h3>Real Products</h3>
-            <a href="real-leaderboard.html">View Real Leaderboard</a>
-            <p>Real products correctly identified</p>
-          </div>
-          
-          <div class="leaderboard-link-card fake">
-            <div class="emoji">🎭</div>
-            <h3>Fake Products</h3>
-            <a href="leaderboard.html">View Fake Leaderboard</a>
-            <p>Fake products that fooled the most</p>
-          </div>
-        </div>
-      </div>
-    </div>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">24 GLOBES. 24 NIGHTS. ONE SANTA.</div>
+      <h1>Silent <em>Night.</em></h1>
+      <p>Every advent door opens a different little world. Slip into the snowglobe, deliver the presents, and get Santa back out unseen.</p>
+    </section>
 
-    <footer>
-      <div>
-        <p>© 2025 MaximumChristmas. Taking it too far since today.</p>
-        <p>Created by <a href="https://ministryofproduct.com" target="_blank" rel="noopener noreferrer">the Ministry Of Product</a></p>
+    <section class="game-layout" aria-label="Game">
+      <div class="game-column">
+        <div class="mission-bar">
+          <div class="mission-title"><span class="day-stamp" id="dayStamp">01</span><div><span class="kicker">TONIGHT'S MISSION</span><strong id="missionName">The First Drop</strong></div></div>
+          <div class="mission-stats"><div class="stat"><span class="stat-label">PRESENTS</span><strong id="giftCount">0 / 3</strong></div><div class="stat"><span class="stat-label">DETECTIONS</span><strong id="alertCount">0</strong></div><div class="stat"><span class="stat-label">NIGHT</span><strong id="nightCount">01</strong></div></div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="game" width="800" height="470" aria-label="Isometric stealth game. Move with WASD or arrow keys, interact with E."></canvas>
+          <div class="canvas-hud"><span class="hud-chip"><i class="key">WASD</i> MOVE</span><span class="hud-chip"><i class="key">E</i> DELIVER</span><span class="hud-chip" id="lightsChip" hidden><i class="key">F</i> LIGHTS</span><span class="hud-chip" id="burrowChip" hidden><i class="key">Q</i> BURROW</span><span class="hud-chip" id="activeGift" hidden></span><span class="hud-chip" id="weatherChip">SOFT SNOW</span></div>
+          <div class="start-card" id="startCard"><span class="start-kicker">A WORLD UNDER GLASS</span><h2 id="startTitle">Pinecone Village</h2><p>Give the globe a shake. Santa is waiting inside.</p><button class="primary-button" id="startButton">SHAKE THE GLOBE <span>→</span></button><span class="start-hint">OR PRESS ENTER</span></div>
+          <div class="toast" id="toast" aria-live="polite"></div>
+          <div class="mission-complete" id="completeCard" hidden><div class="complete-icon" aria-hidden="true">+</div><div class="complete-small">NIGHT COMPLETE</div><h2>Well delivered.</h2><p id="completeText">Every present made it home.</p><button class="primary-button" id="nextDayBtn">UNLOCK THE NEXT NIGHT <span>→</span></button></div>
+        </div>
+        <div class="game-footer"><span><span class="green-dot"></span> <b id="statusText">Santa is waiting by the sleigh.</b></span><span class="footer-hint">WASD move · E deliver · F toggle nearby lights</span></div>
       </div>
-    </footer>
+
+      <aside class="side-column">
+        <div class="calendar-card">
+          <div class="card-heading"><div><span class="kicker">THE COUNTDOWN</span><h2>December, one night at a time.</h2></div><span class="globe-mark" aria-hidden="true"></span></div>
+          <div class="calendar-grid" id="calendar"></div>
+          <div class="calendar-legend"><span><i class="legend-open"></i> PLAYED</span><span><i class="legend-current"></i> TONIGHT</span><span><i class="legend-locked">·</i> LOCKED</span></div>
+          <label class="night-preview" for="nightPreview">Preview any night
+            <select id="nightPreview"></select>
+          </label>
+        </div>
+        <section class="creature-card gift-card" aria-labelledby="giftTitle">
+          <div class="card-heading"><h2 id="giftTitle">Power-up presents</h2></div>
+          <p id="heldGift" aria-live="polite">Gift slot empty</p>
+          <p id="giftHint">Walk over a ribboned box to pick it up.</p>
+        </section>
+        <section class="creature-card" aria-labelledby="creatureTitle">
+          <div class="card-heading"><h2 id="creatureTitle">Creatures</h2></div>
+          <ul id="creatureRoster" class="creature-roster"></ul>
+          <details id="pastCreatures" class="past-creatures" hidden>
+            <summary>Other discovered creatures</summary>
+            <ul id="creatureArchive" class="creature-roster"></ul>
+          </details>
+        </section>
+        <div class="field-note"><div class="note-top"><span class="kicker">FIELD NOTES</span><span class="note-count" id="noteCount">01 / 24</span></div><div class="note-art" id="noteArt"><span class="note-star star-a"></span><span class="note-star star-b"></span><div class="note-house"><i></i></div><div class="note-moon"></div><span class="note-ribbon"></span></div><div class="note-copy"><h3 id="noteTitle">A quiet first night</h3><p id="noteText">A tiny town under glass. Deliver the first gifts, then find your way back to the sleigh.</p></div><div class="note-progress"><span id="progressFill"></span></div></div>
+      </aside>
+    </section>
+    <footer class="page-foot"><span>MADE FOR THE MOST WONDERFUL TIME OF THE YEAR</span><span>MAXIMUM CHRISTMAS © 2026</span></footer>
   </main>
+</div>
+<script src="creatures.js"></script>
+<script src="powers.js"></script>
+<script src="gifts.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
-

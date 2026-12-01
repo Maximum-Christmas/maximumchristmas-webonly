@@ -1,0 +1,2415 @@
+[
+  {
+    "day": 1,
+    "name": "Santa's Training Yard",
+    "globe": "The Practice Globe",
+    "place": "A gentle practice hill at the North Pole",
+    "palette": "pine",
+    "seed": 101,
+    "difficulty": 1,
+    "weather": "soft snow",
+    "noteTitle": "First lesson: the quiet approach",
+    "note": "Practice the controls here. No watchmen, no tricks. Just three porches and a very patient Santa.",
+    "deliveries": [
+      [
+        2.2,
+        1.2
+      ],
+      [
+        9.5,
+        2.1
+      ],
+      [
+        5.0,
+        7.7
+      ]
+    ],
+    "patrols": [],
+    "hiding": [
+      [
+        3.8,
+        2.9
+      ],
+      [
+        8.3,
+        5.7
+      ],
+      [
+        2.0,
+        6.3
+      ]
+    ],
+    "hazards": []
+  },
+  {
+    "day": 2,
+    "name": "Lantern Lane",
+    "globe": "Lantern Lane",
+    "place": "A sleepy lane where one watchman makes the rounds",
+    "palette": "copper",
+    "seed": 202,
+    "difficulty": 1,
+    "weather": "soft snow",
+    "noteTitle": "Someone is still awake",
+    "note": "Watch the lantern patrol and duck behind the firs. The rest of the village is fast asleep.",
+    "deliveries": [
+      [
+        0.0,
+        3.2
+      ],
+      [
+        3.1,
+        3.2
+      ],
+      [
+        6.2,
+        3.2
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            4.5,
+            2.2
+          ],
+          [
+            7.2,
+            2.4
+          ],
+          [
+            8.5,
+            5.4
+          ],
+          [
+            5.0,
+            6.0
+          ]
+        ],
+        "speed": 0.66,
+        "sight": 2.2
+      }
+    ],
+    "hiding": [
+      [
+        3.4,
+        3.1
+      ],
+      [
+        8.8,
+        4.7
+      ],
+      [
+        2.0,
+        6.5
+      ]
+    ],
+    "hazards": []
+  },
+  {
+    "day": 3,
+    "name": "The Snowman Choir",
+    "globe": "Frostbite Square",
+    "place": "A village square guarded by a choir of hostile snowmen",
+    "palette": "blue",
+    "seed": 303,
+    "difficulty": 2,
+    "weather": "flurries",
+    "noteTitle": "They sing when they see you",
+    "note": "The snowmen are singing carols backward. Keep to cover, or the chorus will spot you.",
+    "deliveries": [
+      [
+        2.3,
+        -1.3
+      ],
+      [
+        5.9,
+        -2.0
+      ],
+      [
+        9.8,
+        -0.5
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            4.2,
+            2.0
+          ],
+          [
+            8.4,
+            2.5
+          ],
+          [
+            8.7,
+            6.0
+          ],
+          [
+            3.6,
+            5.5
+          ]
+        ],
+        "speed": 0.72,
+        "sight": 2.25,
+        "kind": "evil_snowman"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.0
+      ],
+      [
+        7.8,
+        4.0
+      ],
+      [
+        2.1,
+        6.4
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "bell",
+        "at": [
+          6.0,
+          4.2
+        ]
+      }
+    ]
+  },
+  {
+    "day": 4,
+    "name": "The Snowdog Express",
+    "globe": "Snowhound Station",
+    "place": "A station where snowdogs can smell peppermint from miles away",
+    "palette": "violet",
+    "seed": 404,
+    "difficulty": 2,
+    "weather": "windblown snow",
+    "noteTitle": "The dogs are on the scent",
+    "note": "Snowdogs follow warm peppermint trails. Break line of sight and hide until they lose your scent.",
+    "deliveries": [
+      [
+        10.1,
+        1.1
+      ],
+      [
+        12.3,
+        4.7
+      ],
+      [
+        8.2,
+        8.9
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.8,
+            2.1
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.8,
+            5.8
+          ],
+          [
+            3.7,
+            5.5
+          ]
+        ],
+        "speed": 0.7,
+        "sight": 2.3,
+        "kind": "snowdog"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.2
+      ],
+      [
+        8.1,
+        4.5
+      ],
+      [
+        2.1,
+        6.4
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "ice",
+        "at": [
+          6.0,
+          5.1
+        ]
+      }
+    ]
+  },
+  {
+    "day": 5,
+    "name": "The Flicker House",
+    "globe": "Flickerwood",
+    "place": "A neighborhood whose festive lights give Santa away",
+    "palette": "ice",
+    "seed": 505,
+    "difficulty": 2,
+    "weather": "flurries",
+    "noteTitle": "Mind the lights",
+    "note": "House lights cycle on and off. Press F near a house to switch its lights and slip through the dark.",
+    "deliveries": [
+      [
+        2.4,
+        4.4
+      ],
+      [
+        4.8,
+        6.3
+      ],
+      [
+        6.8,
+        4.0
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            4.0,
+            1.8
+          ],
+          [
+            8.5,
+            2.4
+          ],
+          [
+            8.2,
+            6.0
+          ],
+          [
+            4.1,
+            5.8
+          ]
+        ],
+        "speed": 0.76,
+        "sight": 2.4
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.2
+      ],
+      [
+        8.0,
+        4.8
+      ],
+      [
+        2.2,
+        6.2
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "ice",
+        "at": [
+          6.0,
+          4.6
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 8,
+      "litSeconds": 4.5,
+      "offsetSeconds": 1.7,
+      "visionMultiplier": 1.38,
+      "toggleDistance": 1.9
+    }
+  },
+  {
+    "day": 6,
+    "name": "Jake's Shortcut",
+    "globe": "Big Air Borough",
+    "place": "A snowboarder keeps launching himself from tree to tree",
+    "palette": "gold",
+    "seed": 606,
+    "difficulty": 3,
+    "weather": "soft snow",
+    "noteTitle": "Incoming snowboarder",
+    "note": "Jake swears he has the right of way. He jumps between trees and lands wherever he likes.",
+    "deliveries": [
+      [
+        1.5,
+        -0.7
+      ],
+      [
+        4.2,
+        3.2
+      ],
+      [
+        7.9,
+        7.6
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.6,
+            2.0
+          ],
+          [
+            7.9,
+            2.1
+          ],
+          [
+            8.5,
+            5.6
+          ],
+          [
+            4.0,
+            5.7
+          ]
+        ],
+        "speed": 0.8,
+        "sight": 2.55,
+        "kind": "jake"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.2,
+        4.7
+      ],
+      [
+        2.1,
+        6.1
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "light",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ]
+  },
+  {
+    "day": 7,
+    "name": "The Reindeer Run",
+    "globe": "Sprucewood Clearing",
+    "place": "A forest clearing where the reindeer won't stay put",
+    "palette": "pine",
+    "seed": 707,
+    "difficulty": 3,
+    "weather": "heavy snow",
+    "noteTitle": "Runaway antlers",
+    "note": "A young reindeer has wandered into the village. Give it room and stay out of the lamplight.",
+    "deliveries": [
+      [
+        -1.6,
+        4.2
+      ],
+      [
+        0.4,
+        8.7
+      ],
+      [
+        4.2,
+        10.8
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.1
+          ],
+          [
+            8.5,
+            2.1
+          ],
+          [
+            8.7,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.82,
+        "sight": 2.5,
+        "kind": "snowdog"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.0
+      ],
+      [
+        8.0,
+        4.8
+      ],
+      [
+        2.1,
+        6.4
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "reindeer",
+        "at": [
+          6.0,
+          4.4
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 8.64,
+      "litSeconds": 3.1,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "A reindeer stampede cuts across the village whenever the sleigh bells ring.",
+    "magicType": "reindeer_stampede"
+  },
+  {
+    "day": 8,
+    "name": "The Lighthouse Gift",
+    "globe": "Snowcap Harbor",
+    "place": "A harbor village beneath a lighthouse beam",
+    "palette": "blue",
+    "seed": 808,
+    "difficulty": 3,
+    "weather": "coastal snow",
+    "noteTitle": "The beam sweeps by",
+    "note": "The lighthouse turns slowly across the harbor. Wait for darkness before crossing the quay.",
+    "deliveries": [
+      [
+        3.9,
+        -2.7
+      ],
+      [
+        8.1,
+        -2.3
+      ],
+      [
+        11.6,
+        0.2
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.2
+          ],
+          [
+            8.4,
+            5.8
+          ],
+          [
+            3.5,
+            5.6
+          ]
+        ],
+        "speed": 0.8,
+        "sight": 2.55,
+        "kind": "jake"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.0
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.0,
+        6.4
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "beam",
+        "at": [
+          6.0,
+          4.3
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 8.48,
+      "litSeconds": 4.0,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The lighthouse beam can see through Santa's beard. Hide in its shadow.",
+    "magicType": "searchlight"
+  },
+  {
+    "day": 9,
+    "name": "The Gingerbread Quarter",
+    "globe": "Sugarplum Street",
+    "place": "A confectioner's quarter, sweet but closely watched",
+    "palette": "candy",
+    "seed": 909,
+    "difficulty": 3,
+    "weather": "sugar dust",
+    "noteTitle": "Too sweet to sneak",
+    "note": "The gumdrop paving is sticky. Take the longer route past the candy shop.",
+    "deliveries": [
+      [
+        3.2,
+        1.5
+      ],
+      [
+        6.4,
+        1.5
+      ],
+      [
+        6.4,
+        5.7
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            1.8
+          ],
+          [
+            8.6,
+            2.1
+          ],
+          [
+            8.5,
+            5.9
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.84,
+        "sight": 2.6,
+        "kind": "evil_snowman"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.0,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "sticky",
+        "at": [
+          6.0,
+          4.3
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 8.32,
+      "litSeconds": 3.1,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The gingerbread houses nibble at anything carrying peppermint.",
+    "magicType": "gingerbread_bite"
+  },
+  {
+    "day": 10,
+    "name": "The Silent Workshop",
+    "globe": "Clockwork Works",
+    "place": "An automated toy factory after closing time",
+    "palette": "copper",
+    "seed": 1010,
+    "difficulty": 4,
+    "weather": "snow",
+    "noteTitle": "Machines on a timer",
+    "note": "The toy-sorters wake and sleep in a steady rhythm. Cross when the red lamps go dark.",
+    "deliveries": [
+      [
+        4.4,
+        -1.2
+      ],
+      [
+        9.1,
+        4.2
+      ],
+      [
+        4.4,
+        9.3
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.85,
+        "sight": 2.65,
+        "kind": "snowdog"
+      },
+      {
+        "route": [
+          [
+            5.2,
+            3.0
+          ],
+          [
+            7.5,
+            3.0
+          ],
+          [
+            7.5,
+            5.0
+          ],
+          [
+            5.2,
+            5.0
+          ]
+        ],
+        "speed": 0.48,
+        "sight": 1.9,
+        "kind": "evil_snowman"
+      },
+      {
+        "kind": "jake",
+        "route": [
+          [
+            2.8,
+            3.2
+          ],
+          [
+            5.3,
+            2.1
+          ],
+          [
+            8.8,
+            3.5
+          ],
+          [
+            6.3,
+            6.6
+          ]
+        ],
+        "speed": 0.92,
+        "sight": 2.0
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "sorter",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 8.16,
+      "litSeconds": 4.0,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "Wind-up elves reset the patrol routes every time the music box chimes.",
+    "magicType": "clockwork_reset"
+  },
+  {
+    "day": 11,
+    "name": "The Rooftop Route",
+    "globe": "Chimney District",
+    "place": "A steep-roofed village best crossed from above",
+    "palette": "violet",
+    "seed": 1111,
+    "difficulty": 4,
+    "weather": "wind gusts",
+    "noteTitle": "Above the street",
+    "note": "The rooftops make a quicker route, but the chimneys are still warm. Choose your drops carefully.",
+    "deliveries": [
+      [
+        -0.9,
+        3.3
+      ],
+      [
+        6.2,
+        6.0
+      ],
+      [
+        11.6,
+        8.6
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.88,
+        "sight": 2.7,
+        "kind": "jake"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.5,
+        "sight": 1.9,
+        "kind": "snowdog"
+      },
+      {
+        "kind": "snowdog",
+        "route": [
+          [
+            2.7,
+            5.8
+          ],
+          [
+            5.5,
+            3.0
+          ],
+          [
+            9.0,
+            5.5
+          ],
+          [
+            5.0,
+            7.0
+          ]
+        ],
+        "speed": 0.8,
+        "sight": 2.1
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "chimney",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 8.0,
+      "litSeconds": 3.1,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "Chimneys exhale peppermint smoke that briefly turns Santa visible.",
+    "magicType": "peppermint_smoke"
+  },
+  {
+    "day": 12,
+    "name": "The Midnight Market",
+    "globe": "Winter Market",
+    "place": "The market is closed, but the watch is very much open",
+    "palette": "gold",
+    "seed": 1212,
+    "difficulty": 4,
+    "weather": "soft snow",
+    "noteTitle": "The market after dark",
+    "note": "Stalls are excellent cover. The market watch makes a figure-eight around the square.",
+    "deliveries": [
+      [
+        3.2,
+        5.5
+      ],
+      [
+        6.5,
+        5.8
+      ],
+      [
+        5.2,
+        8.8
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.9,
+        "sight": 2.75,
+        "kind": "evil_snowman"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.52,
+        "sight": 1.95,
+        "kind": "jake"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "stall",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 7.840000000000001,
+      "litSeconds": 4.0,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The market stalls walk around after midnight and leave Santa with a moving maze.",
+    "magicType": "walking_stalls"
+  },
+  {
+    "day": 13,
+    "name": "The Snowman Parade",
+    "globe": "Buttonnose Boulevard",
+    "place": "A snowman parade has filled the main street",
+    "palette": "ice",
+    "seed": 1313,
+    "difficulty": 4,
+    "weather": "heavy snow",
+    "noteTitle": "Don't wake the snowmen",
+    "note": "Some of those snowmen are watching. Their coal eyes turn toward movement.",
+    "deliveries": [
+      [
+        -0.6,
+        9.1
+      ],
+      [
+        3.1,
+        10.9
+      ],
+      [
+        7.3,
+        10.9
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.9,
+        "sight": 2.8,
+        "kind": "snowdog"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.55,
+        "sight": 2.0,
+        "kind": "evil_snowman"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "snowman",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 7.680000000000001,
+      "litSeconds": 3.1,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "Every snowman head turns to track Santa, even when the body stays still.",
+    "magicType": "watching_heads"
+  },
+  {
+    "day": 14,
+    "name": "The Frozen Fountain",
+    "globe": "Crystal Square",
+    "place": "A glassy town square with one safe path around the fountain",
+    "palette": "ice",
+    "seed": 1414,
+    "difficulty": 4,
+    "weather": "ice crystals",
+    "noteTitle": "Circle the fountain",
+    "note": "The fountain has frozen solid. The ice is beautiful, loud, and very slippery.",
+    "deliveries": [
+      [
+        1.3,
+        1.1
+      ],
+      [
+        8.8,
+        1.5
+      ],
+      [
+        8.6,
+        8.4
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.9,
+        "sight": 2.8,
+        "kind": "jake"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.55,
+        "sight": 2.0,
+        "kind": "snowdog"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "fountain",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 7.5200000000000005,
+      "litSeconds": 4.0,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The frozen fountain reflects Santa's position to every patrol in the globe.",
+    "magicType": "mirror_fountain"
+  },
+  {
+    "day": 15,
+    "name": "The Owl's Watch",
+    "globe": "Moonlit Wood",
+    "place": "A forest hamlet under an unusually alert owl",
+    "palette": "pine",
+    "seed": 1515,
+    "difficulty": 5,
+    "weather": "deep snow",
+    "noteTitle": "Eyes in the trees",
+    "note": "An owl spots movement from high in the firs. Stay beneath the branches when it circles.",
+    "deliveries": [
+      [
+        0.2,
+        0.9
+      ],
+      [
+        2.9,
+        3.0
+      ],
+      [
+        2.9,
+        6.1
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.92,
+        "sight": 2.85,
+        "kind": "evil_snowman"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.57,
+        "sight": 2.05,
+        "kind": "jake"
+      },
+      {
+        "kind": "snowdog",
+        "route": [
+          [
+            2.7,
+            5.8
+          ],
+          [
+            5.5,
+            3.0
+          ],
+          [
+            9.0,
+            5.5
+          ],
+          [
+            5.0,
+            7.0
+          ]
+        ],
+        "speed": 0.8,
+        "sight": 2.1
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "owl",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 7.360000000000001,
+      "litSeconds": 3.1,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "A moon owl steals one present and carries it to another porch.",
+    "magicType": "present_thief"
+  },
+  {
+    "day": 16,
+    "name": "The Sugarplum Express",
+    "globe": "Candy Cane Crossing",
+    "place": "A level crossing where the express never quite stops",
+    "palette": "candy",
+    "seed": 1616,
+    "difficulty": 5,
+    "weather": "snow flurries",
+    "noteTitle": "Wait for the train",
+    "note": "The candy-cane express cuts through the village. Listen for its bell before crossing the tracks.",
+    "deliveries": [
+      [
+        2.6,
+        8.0
+      ],
+      [
+        6.8,
+        5.2
+      ],
+      [
+        11.3,
+        2.4
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.94,
+        "sight": 2.9,
+        "kind": "snowdog"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.58,
+        "sight": 2.05,
+        "kind": "evil_snowman"
+      },
+      {
+        "kind": "jake",
+        "route": [
+          [
+            2.8,
+            3.2
+          ],
+          [
+            5.3,
+            2.1
+          ],
+          [
+            8.8,
+            3.5
+          ],
+          [
+            6.3,
+            6.6
+          ]
+        ],
+        "speed": 0.92,
+        "sight": 2.0
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "train",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 7.200000000000001,
+      "litSeconds": 4.0,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The candy-cane train sometimes takes the roofline instead of the tracks.",
+    "magicType": "roof_train"
+  },
+  {
+    "day": 17,
+    "name": "The Northern Lights",
+    "globe": "Aurora Bay",
+    "place": "A village glowing under the northern lights",
+    "palette": "aurora",
+    "seed": 1717,
+    "difficulty": 5,
+    "weather": "aurora snow",
+    "noteTitle": "The sky is watching",
+    "note": "The aurora brightens and dims. Move when the snowglobe's sky turns green.",
+    "deliveries": [
+      [
+        5.3,
+        -3.1
+      ],
+      [
+        10.7,
+        1.2
+      ],
+      [
+        12.8,
+        6.2
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.95,
+        "sight": 2.9,
+        "kind": "jake"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.6,
+        "sight": 2.1,
+        "kind": "snowdog"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "aurora",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 7.040000000000001,
+      "litSeconds": 3.1,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The aurora makes every shadow swap sides when the sky flashes green.",
+    "magicType": "shadow_flip"
+  },
+  {
+    "day": 18,
+    "name": "The Lighthouse Keeper",
+    "globe": "Stormglass Point",
+    "place": "A stormy point with patrols converging by the shore",
+    "palette": "blue",
+    "seed": 1818,
+    "difficulty": 5,
+    "weather": "sea squall",
+    "noteTitle": "A rough little world",
+    "note": "The wind carries sound across the water. Keep away from the exposed shore path.",
+    "deliveries": [
+      [
+        -1.5,
+        4.2
+      ],
+      [
+        2.3,
+        9.9
+      ],
+      [
+        6.5,
+        11.4
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.97,
+        "sight": 3.0,
+        "kind": "evil_snowman"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.62,
+        "sight": 2.1,
+        "kind": "jake"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "gust",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 6.880000000000001,
+      "litSeconds": 4.0,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "A storm gust rolls the entire snowglobe and changes the downhill direction.",
+    "magicType": "globe_roll"
+  },
+  {
+    "day": 19,
+    "name": "The Toy Soldier Drill",
+    "globe": "Tinplate Town",
+    "place": "A toy town on parade, with no room for mistakes",
+    "palette": "copper",
+    "seed": 1919,
+    "difficulty": 5,
+    "weather": "soft snow",
+    "noteTitle": "Marching in step",
+    "note": "The toy soldiers turn together. Slip through on the beat between their patrols.",
+    "deliveries": [
+      [
+        4.8,
+        2.4
+      ],
+      [
+        8.1,
+        4.6
+      ],
+      [
+        4.8,
+        6.8
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 0.98,
+        "sight": 3.0,
+        "kind": "snowdog"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.64,
+        "sight": 2.15,
+        "kind": "evil_snowman"
+      },
+      {
+        "kind": "snowdog",
+        "route": [
+          [
+            2.7,
+            5.8
+          ],
+          [
+            5.5,
+            3.0
+          ],
+          [
+            9.0,
+            5.5
+          ],
+          [
+            5.0,
+            7.0
+          ]
+        ],
+        "speed": 0.8,
+        "sight": 2.1
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "soldiers",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 6.720000000000001,
+      "litSeconds": 3.1,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The nutcracker band marches to a different beat each time Santa moves.",
+    "magicType": "nutcracker_band"
+  },
+  {
+    "day": 20,
+    "name": "The Mirror Lake",
+    "globe": "Silverpine Lake",
+    "place": "A lakeside village where reflections give you away",
+    "palette": "ice",
+    "seed": 2020,
+    "difficulty": 5,
+    "weather": "silver snow",
+    "noteTitle": "Mind your reflection",
+    "note": "The mirror lake reflects even a quiet Santa. Stay behind the shoreline firs.",
+    "deliveries": [
+      [
+        1.0,
+        1.5
+      ],
+      [
+        9.8,
+        2.6
+      ],
+      [
+        6.3,
+        10.0
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 1.0,
+        "sight": 3.0,
+        "kind": "jake"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.66,
+        "sight": 2.2,
+        "kind": "snowdog"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "reflection",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 6.5600000000000005,
+      "litSeconds": 4.0,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The mirror lake shows a second Santa who runs in the opposite direction.",
+    "magicType": "mirror_santa"
+  },
+  {
+    "day": 21,
+    "name": "The Clockwork Blizzard",
+    "globe": "The Wind-Up World",
+    "place": "A mechanical village inside a snowstorm",
+    "palette": "violet",
+    "seed": 2121,
+    "difficulty": 5,
+    "weather": "blizzard",
+    "noteTitle": "Wind the village down",
+    "note": "The whole globe turns like a clock. Find the rhythm before you cross the square.",
+    "deliveries": [
+      [
+        4.6,
+        -1.9
+      ],
+      [
+        4.6,
+        2.5
+      ],
+      [
+        4.6,
+        7.2
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 1.0,
+        "sight": 3.0,
+        "kind": "evil_snowman"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.68,
+        "sight": 2.2,
+        "kind": "jake"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "clockwork",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 6.4,
+      "litSeconds": 3.1,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The clockwork blizzard fast-forwards the patrols whenever the bell strikes.",
+    "magicType": "blizzard_clock"
+  },
+  {
+    "day": 22,
+    "name": "The Almost-Christmas Eve",
+    "globe": "Every Light Is On",
+    "place": "A town awake with anticipation",
+    "palette": "gold",
+    "seed": 2222,
+    "difficulty": 5,
+    "weather": "glittering snow",
+    "noteTitle": "One more sleep",
+    "note": "Every window is lit. Santa will need every hedge, shadow, and quiet moment he can find.",
+    "deliveries": [
+      [
+        1.7,
+        4.2
+      ],
+      [
+        7.2,
+        7.6
+      ],
+      [
+        11.6,
+        6.8
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 1.02,
+        "sight": 3.1,
+        "kind": "snowdog"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.7,
+        "sight": 2.25,
+        "kind": "evil_snowman"
+      },
+      {
+        "kind": "jake",
+        "route": [
+          [
+            2.8,
+            3.2
+          ],
+          [
+            5.3,
+            2.1
+          ],
+          [
+            8.8,
+            3.5
+          ],
+          [
+            6.3,
+            6.6
+          ]
+        ],
+        "speed": 0.92,
+        "sight": 2.0
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "lights",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 6.24,
+      "litSeconds": 4.0,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The inflatable lawn Santas inflate, drift, and block the streets like red balloons.",
+    "magicType": "inflatable_santas"
+  },
+  {
+    "day": 23,
+    "name": "The Night Before",
+    "globe": "Home, Before Midnight",
+    "place": "One last quiet village before the big flight",
+    "palette": "pine",
+    "seed": 2323,
+    "difficulty": 5,
+    "weather": "still snow",
+    "noteTitle": "The longest route",
+    "note": "Tomorrow is the long night. Make these last few deliveries count, and save a little magic.",
+    "deliveries": [
+      [
+        0.2,
+        6.2
+      ],
+      [
+        4.3,
+        0.3
+      ],
+      [
+        9.4,
+        5.5
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 1.03,
+        "sight": 3.1,
+        "kind": "jake"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.72,
+        "sight": 2.3,
+        "kind": "snowdog"
+      },
+      {
+        "kind": "snowdog",
+        "route": [
+          [
+            2.7,
+            5.8
+          ],
+          [
+            5.5,
+            3.0
+          ],
+          [
+            9.0,
+            5.5
+          ],
+          [
+            5.0,
+            7.0
+          ]
+        ],
+        "speed": 0.8,
+        "sight": 2.1
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "quiet",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 6.08,
+      "litSeconds": 3.1,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "The North Pole's naughty list escapes as tiny paper bats that snuff out lights.",
+    "magicType": "naughty_list_bats"
+  },
+  {
+    "day": 24,
+    "name": "Maximum Christmas",
+    "globe": "The Whole Wide World",
+    "place": "The final globe: every home, every rooftop, every child",
+    "palette": "aurora",
+    "seed": 2424,
+    "difficulty": 6,
+    "weather": "Christmas Eve snow",
+    "noteTitle": "Merry Christmas",
+    "note": "The last globe holds the whole world. One final flight, and every present finds its way home.",
+    "deliveries": [
+      [
+        -1.0,
+        3.2
+      ],
+      [
+        4.9,
+        -2.7
+      ],
+      [
+        11.7,
+        3.7
+      ],
+      [
+        6.2,
+        11.0
+      ]
+    ],
+    "patrols": [
+      {
+        "route": [
+          [
+            3.5,
+            2.0
+          ],
+          [
+            8.6,
+            2.0
+          ],
+          [
+            8.6,
+            5.8
+          ],
+          [
+            3.5,
+            5.8
+          ]
+        ],
+        "speed": 1.05,
+        "sight": 3.15,
+        "kind": "evil_snowman"
+      },
+      {
+        "route": [
+          [
+            5.0,
+            3.0
+          ],
+          [
+            7.8,
+            3.0
+          ],
+          [
+            7.8,
+            5.3
+          ],
+          [
+            5.0,
+            5.3
+          ]
+        ],
+        "speed": 0.75,
+        "sight": 2.4,
+        "kind": "jake"
+      }
+    ],
+    "hiding": [
+      [
+        3.0,
+        3.1
+      ],
+      [
+        8.1,
+        4.8
+      ],
+      [
+        2.1,
+        6.3
+      ]
+    ],
+    "hazards": [
+      {
+        "type": "all",
+        "at": [
+          6.0,
+          4.0
+        ]
+      }
+    ],
+    "lights": {
+      "cycleSeconds": 5.920000000000001,
+      "litSeconds": 4.0,
+      "offsetSeconds": 1.3,
+      "visionMultiplier": 1.35,
+      "toggleDistance": 1.9
+    },
+    "magicRule": "Every strange thing from the earlier globes breaks loose at once.",
+    "magicType": "all_magic"
+  }
+]
