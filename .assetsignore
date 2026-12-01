@@ -10,3 +10,5 @@ CNAME
 wrangler.jsonc
 .assetsignore
 .wrangler
+.gitignore
+.jekyll-cache
