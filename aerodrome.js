@@ -13,8 +13,8 @@ const feedbackPanel = (() => {
   };
   const BRAND_HOSTS = new Set(['maximumchristmas.com', 'www.maximumchristmas.com']);
   const EVENTS_URL = 'https://aerodrome.airshipgames.com/api/v1/events';
-  // Off until Matt enables the game in the Aerodrome editor. Flip to true then.
-  const HELP_BUILD_ENABLED = false;
+  // On since 2026-12-01, when the game was enabled in the Aerodrome editor.
+  const HELP_BUILD_ENABLED = true;
   const HELP_BUILD_URL = 'https://christmas.airshipgames.com/?aerodrome=open';
 
   let launcherVisible = true;
