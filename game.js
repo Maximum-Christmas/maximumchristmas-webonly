@@ -2,7 +2,36 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const W = canvas.width, H = canvas.height;
 const ORB = { x: 400, y: 222, r: 203 };
-const WORLD = { cx: 6, cy: 4.5, radius: 10, sx: 12, sy: 7.2, ox: 382, oy: 209.4 };
+const WORLD = { cx: 6, cy: 4.5, radius: 10, sx: 12, sy: 7.2, ox: 382, oy: 209.4, scale: 1 };
+// Bigger worlds: from night 12 each night adds a house (night 12 has 4, night 24 has 16) and the
+// island holds more ground. The globe stays the same size on screen, so everything inside is drawn
+// smaller. WORLD.scale is that growth factor: 1 up to night 11, about 2 by night 24.
+const BIG_WORLD_FROM = 12, HOUSE_GROWTH = .08;
+function nightHouseCount(night){return night.day>=BIG_WORLD_FROM?Math.max(night.deliveries.length,3+night.day-BIG_WORLD_FROM+1):night.deliveries.length}
+function setWorldScale(k){WORLD.scale=k;WORLD.radius=10*k;WORLD.sx=12/k;WORLD.sy=7.2/k;WORLD.ox=400-(WORLD.cx-WORLD.cy)*WORLD.sx;WORLD.oy=285-(WORLD.cx+WORLD.cy)*WORLD.sy;burrows.forEach((hole,i)=>{hole.x=WORLD.cx+(BURROW_BASE[i].x-WORLD.cx)*k;hole.y=WORLD.cy+(BURROW_BASE[i].y-WORLD.cy)*k})}
+function prepareNight(night){
+  if(night._scale)return;
+  const houses=nightHouseCount(night),k=night.day>=BIG_WORLD_FROM?1+HOUSE_GROWTH*(houses-3):1;
+  const spread=([x,y])=>[WORLD.cx+(x-WORLD.cx)*k,WORLD.cy+(y-WORLD.cy)*k];
+  night.deliveries=night.deliveries.map(spread);
+  night.hiding=night.hiding.map(spread);
+  night.patrols=night.patrols.map(p=>({...p,route:p.route.map(spread)}));
+  night.hazards=(night.hazards||[]).map(h=>({...h,at:spread(h.at)}));
+  const [sx,sy]=spread([1,7.7]);night._spawn={x:sx,y:sy};
+  const radius=10*k,rand=seeded(night.seed+4242),mat=([x,y])=>({x:x+.8,y:y+.8});
+  const nearRoute=pt=>night.patrols.some(p=>p.route.some(([x,y])=>distance(pt,{x,y})<1.2));
+  for(let tries=0,gap=3.2;night.deliveries.length<houses&&tries<6000;tries++){
+    if(tries&&tries%1500===0)gap-=.4;
+    const a=rand()*Math.PI*2,r=Math.sqrt(rand())*(radius-2.2),g=[WORLD.cx+Math.cos(a)*r-.8,WORLD.cy+Math.sin(a)*r-.5],door=mat(g);
+    if(night.deliveries.some(h=>distance(door,mat(h))<gap))continue;
+    if(distance(door,night._spawn)<2.6||nearRoute(door))continue;
+    if(night.hiding.some(([x,y])=>distance(door,{x,y})<1.4)||night.hazards.some(h=>distance(door,{x:h.at[0],y:h.at[1]})<1.6))continue;
+    night.deliveries.push(g);
+  }
+  night._scale=k;
+}
+const playScale=()=>PLAY_SCALE*Math.sqrt(WORLD.scale);
+function drawAt(at,draw){const k=WORLD.scale;if(k===1){draw();return}const p=iso(at.x,at.y);ctx.save();ctx.translate(p.x,p.y);ctx.scale(1/k,1/k);ctx.translate(-p.x,-p.y);draw();ctx.restore()}
 const palettes = {
   pine: ['#315344','#3b624d','#426c52','#28483d','#a8c2a5'],
   copper: ['#534b3c','#65543f','#786347','#403d34','#c6a979'],
@@ -67,12 +96,12 @@ function buildPatrols(night){
     patrols.push({kind:creature.id,route,speed:.72,sight:1.65});
   }
 
-  if(!patrols.some(patrol=>(patrol.kind || 'watchman')===debut.id)) addPatrol(debut,3.6);
-  if(night.day===24) addPatrol(creatures[0],5.5);
+  if(!patrols.some(patrol=>(patrol.kind || 'watchman')===debut.id)) addPatrol(debut,3.6*WORLD.scale);
+  if(night.day===24) addPatrol(creatures[0],5.5*WORLD.scale);
   const minimum = night.day === 24 ? 5 : night.day >= 10 ? 4 : night.day >= 5 ? 2 : 1;
   while(patrols.length < minimum){
     const returning = available.slice(1,-1).filter(creature=>!patrols.some(patrol=>(patrol.kind || 'watchman')===creature.id));
-    addPatrol(returning[Math.floor(rand()*returning.length)],5.5 + rand()*1.5);
+    addPatrol(returning[Math.floor(rand()*returning.length)],(5.5 + rand()*1.5)*WORLD.scale);
   }
 
   return patrols.map(patrol=>{
@@ -104,12 +133,12 @@ function updateCreatureRoster(){
   $('#creatureArchive').replaceChildren(...archive.map(entry));
 }
 
-function loadDay(day){selectedDay=day;coachStage=-1;howOpen=false;$('#howCard').hidden=true;level=levels.find(l=>l.day===day);if(!level)return;doneGifts=new Set();alertTotal=0;missionWon=false;snowActive=false;houseLightOverrides={};player={x:1,y:7.7,spawnX:1,spawnY:7.7};guards=buildPatrols(level);resetPowers();prepareGifts();updateCreatureRoster();$('#burrowChip').hidden=!guards.some(g=>g.kind==='snow_hare');$('#dayStamp').textContent=String(day).padStart(2,'0');$('#nightCount').textContent=String(day).padStart(2,'0');$('#missionName').textContent=level.name;$('#giftCount').textContent=`0 / ${level.deliveries.length}`;$('#alertCount').textContent='0';$('#statusText').textContent=`Santa is inside ${level.globe}.`;$('#weatherChip').textContent=level.weather.toUpperCase();$('#noteCount').textContent=`${String(day).padStart(2,'0')} / 24`;$('#noteTitle').textContent=level.noteTitle;$('#noteText').textContent=level.note+(level.magicRule?' '+level.magicRule:'');$('#lightsChip').hidden=!level.lights&&!guards.some(g=>g.kind==='lamp_imp');$('#progressFill').style.width=`${day/24*100}%`;$('#completeText').textContent=`${level.deliveries.length} presents delivered in ${level.globe}.`;$('#startTitle').textContent=level.globe;$('#startCard .start-kicker').textContent=save.done.includes(day)?'ALREADY DELIVERED · PLAY AGAIN?':'A WORLD UNDER GLASS';if(save.done.includes(day))$('#statusText').textContent=day===openNights&&day<24?`Night ${day} is delivered. Night ${day+1} opens December ${day+1}.`:`You already delivered ${level.globe}.`;makeGlobe();setCameraState('outside');updateCalendar()}
+function loadDay(day){selectedDay=day;coachStage=-1;howOpen=false;$('#howCard').hidden=true;level=levels.find(l=>l.day===day);if(!level)return;prepareNight(level);setWorldScale(level._scale);doneGifts=new Set();alertTotal=0;missionWon=false;snowActive=false;houseLightOverrides={};player={x:level._spawn.x,y:level._spawn.y,spawnX:level._spawn.x,spawnY:level._spawn.y};guards=buildPatrols(level);resetPowers();prepareGifts();updateCreatureRoster();$('#burrowChip').hidden=!guards.some(g=>g.kind==='snow_hare');$('#dayStamp').textContent=String(day).padStart(2,'0');$('#nightCount').textContent=String(day).padStart(2,'0');$('#missionName').textContent=level.name;$('#giftCount').textContent=`0 / ${level.deliveries.length}`;$('#alertCount').textContent='0';$('#statusText').textContent=`Santa is inside ${level.globe}.`;$('#weatherChip').textContent=level.weather.toUpperCase();$('#noteCount').textContent=`${String(day).padStart(2,'0')} / 24`;$('#noteTitle').textContent=level.noteTitle;$('#noteText').textContent=level.note+(level.magicRule?' '+level.magicRule:'');$('#lightsChip').hidden=!level.lights&&!guards.some(g=>g.kind==='lamp_imp');$('#progressFill').style.width=`${day/24*100}%`;$('#completeText').textContent=`${level.deliveries.length} presents delivered in ${level.globe}.`;$('#startTitle').textContent=level.globe;$('#startCard .start-kicker').textContent=save.done.includes(day)?'ALREADY DELIVERED · PLAY AGAIN?':'A WORLD UNDER GLASS';if(save.done.includes(day))$('#statusText').textContent=day===openNights&&day<24?`Night ${day} is delivered. Night ${day+1} opens December ${day+1}.`:`You already delivered ${level.globe}.`;makeGlobe();setCameraState('outside');updateCalendar()}
 function makeGlobe(){
   const rand = seeded(level.seed);
   snow = Array.from({length:78},()=>({x:ORB.x+(rand()*2-1)*ORB.r,y:ORB.y+(rand()*2-1)*ORB.r,r:rand()*1.8+.5,s:rand()*20+12,a:rand()*6.28}));
   decor = [];
-  for(let i=0;i<80;i++){
+  for(let i=0,n=Math.round(80*WORLD.scale*WORLD.scale);i<n;i++){
     const angle = rand() * Math.PI * 2;
     const radius = Math.sqrt(rand()) * (WORLD.radius - .9);
     const x = WORLD.cx + Math.cos(angle) * radius;
@@ -118,7 +147,7 @@ function makeGlobe(){
   }
 }
 function insideKeyZone(x,y){if(giftPickups.some(pickup=>distance({x,y},pickup)<1.6))return true;if(distance({x,y},player)<1.3)return true;return level.deliveries.some(([gx,gy])=>distance({x,y},{x:gx+.8,y:gy+.25})<1.5||(x+y>gx+gy+1.2&&distance({x,y},{x:gx+.8,y:gy+.8})<2.3))||guards.some(g=>g.route.some(point=>distance({x,y},point)<1.1))||level.hiding.some(([hx,hy])=>distance({x,y},{x:hx,y:hy})<.5)}
-function drawDiamond(x,y,rx,ry,color,stroke){ctx.beginPath();ctx.moveTo(x,y-ry);ctx.lineTo(x+rx,y);ctx.lineTo(x,y+ry);ctx.lineTo(x-rx,y);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.7;ctx.stroke()}}
+function drawDiamond(x,y,rx,ry,color,stroke,lineWidth=.7){ctx.beginPath();ctx.moveTo(x,y-ry);ctx.lineTo(x+rx,y);ctx.lineTo(x,y+ry);ctx.lineTo(x-rx,y);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}}
 function drawBackdrop(){const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#182f35');grad.addColorStop(.57,'#284747');grad.addColorStop(1,'#172f2d');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);for(let i=0;i<54;i++){let x=(i*137+39)%W,y=(i*71+20)%205;ctx.fillStyle=`rgba(225,239,218,${.16+(i%4)*.07})`;ctx.fillRect(x,y,1.5,1.5)}ctx.fillStyle='#102524';ctx.beginPath();ctx.ellipse(400,422,172,18,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#854b35';ctx.beginPath();ctx.moveTo(270,380);ctx.lineTo(530,380);ctx.lineTo(552,412);ctx.lineTo(248,412);ctx.closePath();ctx.fill();ctx.fillStyle='#b16e48';ctx.fillRect(270,377,260,8);ctx.fillStyle='#d6aa63';ctx.fillRect(287,395,226,2);ctx.fillStyle='#583a32';ctx.fillRect(390,411,20,15);ctx.fillStyle='#a96a49';ctx.fillRect(359,425,82,8);ctx.textAlign='center';ctx.font='500 9px \"DM Mono\",monospace';ctx.fillStyle='#f1d69a';ctx.fillText(`GLOBE ${String(selectedDay).padStart(2,'0')} · ${level.globe.toUpperCase()}`,400,400)}
 function ellipse(cx,cy,rx,ry,color){ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
 function drawGround(){
@@ -135,12 +164,12 @@ function drawGround(){
   ctx.ellipse(x,y,islandWidth,islandDepth,0,0,Math.PI*2);
   ctx.clip();
   for(let row=Math.floor(WORLD.cy-WORLD.radius);row<WORLD.cy+WORLD.radius;row++){
-    for(let col=WORLD.cx-WORLD.radius;col<WORLD.cx+WORLD.radius;col++){
+    for(let col=Math.floor(WORLD.cx-WORLD.radius);col<WORLD.cx+WORLD.radius;col++){
       if(Math.hypot(col+.5-WORLD.cx,row+.5-WORLD.cy)>WORLD.radius+Math.SQRT1_2) continue;
       const tile = iso(col+.5,row+.5);
       const stripe = (col*7+row*11+level.seed)%13===0;
       const color = (col+row*2)%3===0 ? 0 : stripe ? 3 : 1+Math.abs((col+row)%2);
-      drawDiamond(tile.x,tile.y,WORLD.sx,WORLD.sy,colors[color],'rgba(211,230,205,.055)');
+      drawDiamond(tile.x,tile.y,WORLD.sx,WORLD.sy,colors[color],'rgba(211,230,205,.055)',.7/WORLD.scale);
     }
   }
   ctx.restore();
@@ -149,17 +178,17 @@ function drawTree(item){const p=iso(item.x,item.y),sc=item.scale;ctx.fillStyle='
 function drawShrub(item){const p=iso(item.x,item.y);drawDiamond(p.x,p.y,13,7,'rgba(7,24,21,.4)');ctx.fillStyle='#285740';ctx.fillRect(p.x-8,p.y-12,16,9);ctx.fillStyle='#39734d';ctx.fillRect(p.x-6,p.y-16,12,8);ctx.fillStyle='#bfd1ae';ctx.fillRect(p.x-5,p.y-17,4,2);ctx.fillStyle='#b8443a';ctx.fillRect(p.x+4,p.y-14,3,3)}
 function isHouseLit(index){if(nightTime<blackoutUntil)return false;if(Object.prototype.hasOwnProperty.call(houseLightOverrides,index))return houseLightOverrides[index];if(!level.lights)return true;const cfg=level.lights,cycle=cfg.cycleSeconds||8;return ((worldTime+index*(cfg.offsetSeconds||1.5))%cycle)<(cfg.litSeconds||4)}
 function toggleNearbyHouseLight(){if(!level.lights&&!guards.some(g=>g.kind==='lamp_imp')){showToast('No switchable lights in this globe.');return}let best=-1,bestDist=Infinity;level.deliveries.forEach(([x,y],i)=>{const d=distance(player,{x:x+.8,y:y+.8});if(d<bestDist){best=i;bestDist=d}});if(best<0||bestDist>(level.lights?.toggleDistance||1.8)){showToast('Move beside a house to reach its light switch.');return}houseLightOverrides[best]=!isHouseLit(best);showToast(houseLightOverrides[best]?'The porch lights flare on.':'The house goes dark.')}
-function drawHouse(g,index){const delivered=doneGifts.has(index),lit=isHouseLit(index),hx=.55,hy=.42,o=.09,H=14,R=11,cx=g[0]+.8,cy=g[1]+.16;const P=(dx,dy,z=0)=>{const q=iso(cx+dx,cy+dy);return{x:q.x,y:q.y-z}};const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach((q,k)=>k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.8;ctx.stroke()}};const look=HOUSE_LOOKS[index%HOUSE_LOOKS.length],c=P(0,0);drawDiamond(c.x+2,c.y+3,(hx+hy)*12+4,(hx+hy)*7.2+2,'rgba(9,22,22,.38)');
+function drawHouse(g,index){const delivered=doneGifts.has(index),lit=isHouseLit(index),hx=.55,hy=.42,o=.09,H=14,R=11,u=1/WORLD.scale,cx=g[0]+.8,cy=g[1]+.16;const P=(dx,dy,z=0)=>{const q=iso(cx+dx,cy+dy);return{x:q.x,y:q.y-z*u}};const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach((q,k)=>k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.8;ctx.stroke()}};const look=HOUSE_LOOKS[index%HOUSE_LOOKS.length],c=P(0,0);drawDiamond(c.x+2*u,c.y+3*u,(hx+hy)*WORLD.sx+4*u,(hx+hy)*WORLD.sy+2*u,'rgba(9,22,22,.38)');
 poly([P(-hx-o,0,H+R),P(hx+o,0,H+R),P(hx+o,-hy-o,H-2),P(-hx-o,-hy-o,H-2)],look.roofShade);
-const ch=P(-hx*.45,-hy*.45);ctx.fillStyle=look.trim;ctx.fillRect(ch.x-3,ch.y-H-R-6,6,R+4);ctx.fillStyle='#eef3ea';ctx.fillRect(ch.x-4,ch.y-H-R-8,8,3);
+const ch=P(-hx*.45,-hy*.45);ctx.fillStyle=look.trim;ctx.fillRect(ch.x-3*u,ch.y-(H+R+6)*u,6*u,(R+4)*u);ctx.fillStyle='#eef3ea';ctx.fillRect(ch.x-4*u,ch.y-(H+R+8)*u,8*u,3*u);
 poly([P(-hx,hy),P(hx,hy),P(hx,hy,H),P(-hx,hy,H)],look.wall,'rgba(40,30,25,.35)');
 poly([P(hx,hy),P(hx,-hy),P(hx,-hy,H),P(hx,0,H+R),P(hx,hy,H)],look.wallShade,'rgba(40,30,25,.35)');
 poly([P(-hx-o,hy+o,H-2),P(hx+o,hy+o,H-2),P(hx+o,0,H+R),P(-hx-o,0,H+R)],look.roof);
 poly([P(-hx-o,.13,H+R*.7),P(hx+o,.13,H+R*.7),P(hx+o,0,H+R+1),P(-hx-o,0,H+R+1)],'#eef3ea');
 poly([P(-hx-o,hy+o,H-2),P(hx+o,hy+o,H-2),P(hx+o,hy+o,H),P(-hx-o,hy+o,H)],'#dfe9e0');
 const win=(dx,dy,face)=>{const w=face==='x'?[P(hx,dy-.1,5),P(hx,dy+.1,5),P(hx,dy+.1,10),P(hx,dy-.1,10)]:[P(dx-.1,hy,5),P(dx+.1,hy,5),P(dx+.1,hy,10),P(dx-.1,hy,10)];poly(w,lit?'#f3d488':'#3f5356','#5c4434')};win(-.32,0,'y');win(0,-.05,'x');
-poly([P(-.11,hy),P(.11,hy),P(.11,hy,10),P(-.11,hy,10)],look.door,'#3b2620');const k=P(.06,hy,5);ctx.fillStyle='#e7c86e';ctx.fillRect(k.x-.6,k.y-.6,1.4,1.4);
-if(delivered){const d=P(0,hy,7.5);ctx.strokeStyle='#3f7a4a';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(d.x,d.y,2.4,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#c9433a';ctx.fillRect(d.x-1,d.y+1.6,2,1.6)}}
+poly([P(-.11,hy),P(.11,hy),P(.11,hy,10),P(-.11,hy,10)],look.door,'#3b2620');const k=P(.06,hy,5);ctx.fillStyle='#e7c86e';ctx.fillRect(k.x-.6*u,k.y-.6*u,1.4*u,1.4*u);
+if(delivered){const d=P(0,hy,7.5);ctx.strokeStyle='#3f7a4a';ctx.lineWidth=1.8*u;ctx.beginPath();ctx.arc(d.x,d.y,2.4*u,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#c9433a';ctx.fillRect(d.x-u,d.y+1.6*u,2*u,1.6*u)}}
 const HOUSE_LOOKS=[{wall:'#e4d3ad',wallShade:'#b9a47e',roof:'#b2473b',roofShade:'#7f3029',door:'#6b3a2c',trim:'#7a5246'},{wall:'#cfdde0',wallShade:'#a3b5ba',roof:'#3f6b55',roofShade:'#2b4d3d',door:'#8c3a33',trim:'#5e5a5a'},{wall:'#ecc9b8',wallShade:'#c19d8c',roof:'#4f5a78',roofShade:'#363f58',door:'#3f5a48',trim:'#6e4b40'}];
 function drawVision(g){
   if(!g.sight) return;
@@ -215,17 +244,17 @@ function drawWorld(){drawGround();
   guards.forEach(drawVision);
   ctx.restore();
   drawPowers();
-  const entities=[];giftPickups.forEach(pickup=>entities.push({z:pickup.x+pickup.y,draw:()=>drawGift(pickup)}));decor.forEach(d=>entities.push({z:d.x+d.y,draw:()=>d.kind==='tree'?drawTree(d):drawShrub(d)}));level.hiding.forEach(([x,y])=>entities.push({z:x+y+.1,draw:()=>drawShrub({x,y})}));level.deliveries.forEach((g,i)=>entities.push({z:g[0]+g[1]+.9,draw:()=>drawHouse(g,i)}));level.deliveries.forEach((g,i)=>{if(!doneGifts.has(i))entities.push({z:g[0]+g[1]+.91,draw:()=>drawDoormat(g)})});level.hazards.forEach(h=>entities.push({z:h.at[0]+h.at[1]+.6,draw:()=>drawHazard(h,worldTime)}));guards.forEach(g=>entities.push({z:g.x+g.y+.15,draw:()=>drawGuard(g)}));entities.push({z:player.x+player.y+.2,draw:()=>{ctx.save();if(giftIsActive('cloak'))ctx.globalAlpha*=.48;drawSanta();ctx.restore()}});entities.sort((a,b)=>a.z-b.z).forEach(e=>e.draw())}
+  const entities=[];giftPickups.forEach(pickup=>entities.push({z:pickup.x+pickup.y,draw:()=>drawAt(pickup,()=>drawGift(pickup))}));decor.forEach(d=>entities.push({z:d.x+d.y,draw:()=>drawAt(d,()=>d.kind==='tree'?drawTree(d):drawShrub(d))}));level.hiding.forEach(([x,y])=>entities.push({z:x+y+.1,draw:()=>drawAt({x,y},()=>drawShrub({x,y}))}));level.deliveries.forEach((g,i)=>entities.push({z:g[0]+g[1]+.9,draw:()=>drawHouse(g,i)}));level.deliveries.forEach((g,i)=>{if(!doneGifts.has(i))entities.push({z:g[0]+g[1]+.91,draw:()=>drawAt({x:g[0]+.8,y:g[1]+.8},()=>drawDoormat(g))})});level.hazards.forEach(h=>entities.push({z:h.at[0]+h.at[1]+.6,draw:()=>drawAt({x:h.at[0],y:h.at[1]},()=>drawHazard(h,worldTime))}));guards.forEach(g=>entities.push({z:g.x+g.y+.15,draw:()=>drawAt(g,()=>drawGuard(g))}));entities.push({z:player.x+player.y+.2,draw:()=>{ctx.save();if(giftIsActive('cloak'))ctx.globalAlpha*=.48;drawAt(player,drawSanta);ctx.restore()}});entities.sort((a,b)=>a.z-b.z).forEach(e=>e.draw())}
 function drawDoormat(g){const p=iso(g[0]+.8,g[1]+.8),pulse=.5+.5*Math.sin(worldTime*3);ctx.save();ctx.globalCompositeOperation='lighter';drawDiamond(p.x,p.y,17+pulse*3,9+pulse*1.5,`rgba(244,200,92,${.16+pulse*.14})`);ctx.restore();drawDiamond(p.x,p.y,12,6.4,`rgba(236,190,84,${.62+pulse*.3})`,`rgba(255,238,170,${.7+pulse*.3})`)}
 function nearestUndeliveredDoor(){let best=null,bd=Infinity;level.deliveries.forEach(([x,y],i)=>{if(doneGifts.has(i))return;const d=distance(player,{x:x+.8,y:y+.8});if(d<bd){bd=d;best={i,x:x+.8,y:y+.8,d}}});return best}
-function drawDoorGuides(){if(missionWon)return;const n=nearestUndeliveredDoor();if(!n)return;const s=iso(player.x,player.y),t=iso(n.x,n.y),sx=400+PLAY_SCALE*(t.x-s.x),sy=229+PLAY_SCALE*(t.y-s.y),m=34;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';if(n.d<DELIVER_RANGE){if(!(ribbons.get(n.i)>nightTime)){const txt=`Press ${DELIVER_KEY_LABEL} to deliver`;const fs=Math.round(12*Math.min(1.8,Math.max(1,W/(canvas.clientWidth||W)))),ph=fs+10,py=229-104-ph;ctx.font=`700 ${fs}px 'DM Mono',monospace`;const w=ctx.measureText(txt).width+20;ctx.fillStyle='rgba(12,31,30,.82)';ctx.fillRect(400-w/2,py,w,ph);ctx.strokeStyle='#f1d184';ctx.lineWidth=1;ctx.strokeRect(400-w/2+.5,py+.5,w-1,ph-1);ctx.fillStyle='#fff0b4';ctx.fillText(txt,400,py+ph/2)}}else if(sx<m||sx>W-m||sy<m||sy>H-m){const dx=sx-400,dy=sy-229,k=Math.min((W/2-m)/Math.abs(dx||1e-6),(H/2-m)/Math.abs(dy||1e-6)),ax=400+dx*k,ay=229+dy*k,a=Math.atan2(dy,dx);ctx.translate(ax,ay);ctx.rotate(a);ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-9,-10);ctx.lineTo(-4,0);ctx.lineTo(-9,10);ctx.closePath();ctx.fillStyle='#f1d184';ctx.strokeStyle='#102e28';ctx.lineWidth=2;ctx.stroke();ctx.fill()}ctx.restore()}
+function drawDoorGuides(){if(missionWon)return;const n=nearestUndeliveredDoor();if(!n)return;const s=iso(player.x,player.y),t=iso(n.x,n.y),sx=400+playScale()*(t.x-s.x),sy=229+playScale()*(t.y-s.y),m=34;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';if(n.d<DELIVER_RANGE){if(!(ribbons.get(n.i)>nightTime)){const txt=`Press ${DELIVER_KEY_LABEL} to deliver`;const fs=Math.round(12*Math.min(1.8,Math.max(1,W/(canvas.clientWidth||W)))),ph=fs+10,py=229-104/Math.sqrt(WORLD.scale)-ph;ctx.font=`700 ${fs}px 'DM Mono',monospace`;const w=ctx.measureText(txt).width+20;ctx.fillStyle='rgba(12,31,30,.82)';ctx.fillRect(400-w/2,py,w,ph);ctx.strokeStyle='#f1d184';ctx.lineWidth=1;ctx.strokeRect(400-w/2+.5,py+.5,w-1,ph-1);ctx.fillStyle='#fff0b4';ctx.fillText(txt,400,py+ph/2)}}else if(sx<m||sx>W-m||sy<m||sy>H-m){const dx=sx-400,dy=sy-229,k=Math.min((W/2-m)/Math.abs(dx||1e-6),(H/2-m)/Math.abs(dy||1e-6)),ax=400+dx*k,ay=229+dy*k,a=Math.atan2(dy,dx);ctx.translate(ax,ay);ctx.rotate(a);ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-9,-10);ctx.lineTo(-4,0);ctx.lineTo(-9,10);ctx.closePath();ctx.fillStyle='#f1d184';ctx.strokeStyle='#102e28';ctx.lineWidth=2;ctx.stroke();ctx.fill()}ctx.restore()}
 function drawSnow(){if(!snowActive)return;snow.forEach(f=>{ctx.fillStyle=`rgba(244,250,229,${.45+(f.r/4)})`;ctx.fillRect(f.x,f.y,f.r,f.r)})}
 function updateSnow(dt){if(!snowActive)return;snow.forEach(f=>{f.y+=f.s*dt;if(f.y>ORB.y+ORB.r)f.y=ORB.y-ORB.r;f.x+=Math.sin(worldTime*.8+f.a)*.12})}
 function drawGlass(){ctx.save();ctx.beginPath();ctx.arc(ORB.x,ORB.y,ORB.r,0,Math.PI*2);ctx.clip();const shine=ctx.createLinearGradient(ORB.x-ORB.r,ORB.y-ORB.r,ORB.x+ORB.r,ORB.y+ORB.r);shine.addColorStop(0,'rgba(230,247,244,.12)');shine.addColorStop(.22,'rgba(230,247,244,.025)');shine.addColorStop(.48,'rgba(255,255,255,0)');shine.addColorStop(.82,'rgba(191,231,230,.045)');shine.addColorStop(1,'rgba(203,236,230,.13)');ctx.fillStyle=shine;ctx.fillRect(ORB.x-ORB.r,ORB.y-ORB.r,ORB.r*2,ORB.r*2);ctx.strokeStyle='rgba(222,242,234,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(ORB.x-63,ORB.y-72,54,16,-.85,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.beginPath();ctx.arc(ORB.x,ORB.y,ORB.r,0,Math.PI*2);ctx.strokeStyle='rgba(223,244,234,.68)';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(ORB.x,ORB.y,ORB.r-4,3.55,5.18);ctx.strokeStyle='rgba(255,255,255,.36)';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#d8b768';ctx.fillRect(ORB.x-9,ORB.y-ORB.r+8,18,3)}
 function drawGlobe(){ctx.save();ctx.beginPath();ctx.arc(ORB.x,ORB.y,ORB.r,0,Math.PI*2);ctx.clip();drawWorld();drawSnow();drawGlass();ctx.restore();ctx.beginPath();ctx.arc(ORB.x,ORB.y,ORB.r,0,Math.PI*2);ctx.strokeStyle='rgba(223,244,234,.68)';ctx.lineWidth=3;ctx.stroke()}
 function ease(t){return t*t*(3-2*t)}
 function smoothRange(t,a,b){return ease(Math.max(0,Math.min(1,(t-a)/(b-a))))}
-function renderGlobeZoom(progress,opening){const t=ease(progress),scale=opening?1+3.45*t:4.45-3.45*t;const santa=iso(player.x,player.y),from=opening?{x:ORB.x,y:ORB.y}:santa,to=opening?santa:{x:ORB.x,y:ORB.y};const focus={x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t};const mix=opening?smoothRange(progress,.62,.98):1-smoothRange(progress,.08,.82);const center={x:400,y:229};
+function renderGlobeZoom(progress,opening){const t=ease(progress),ps=playScale(),scale=opening?1+(ps-1)*t:ps-(ps-1)*t;const santa=iso(player.x,player.y),from=opening?{x:ORB.x,y:ORB.y}:santa,to=opening?santa:{x:ORB.x,y:ORB.y};const focus={x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t};const mix=opening?smoothRange(progress,.62,.98):1-smoothRange(progress,.08,.82);const center={x:400,y:229};
   drawBackdrop();
   if(opening&&cameraState==='shaking'){const shake=Math.max(0,1-sequenceTime/1.05),dx=Math.sin(sequenceTime*43)*5.5*shake,rot=Math.sin(sequenceTime*33)*.017*shake;ctx.save();ctx.translate(ORB.x+dx,ORB.y);ctx.rotate(rot);ctx.translate(-ORB.x,-ORB.y);drawGlobe();ctx.restore();return}
   ctx.save();ctx.translate(center.x-scale*focus.x,center.y-scale*focus.y);ctx.scale(scale,scale);ctx.globalAlpha=1-mix;ctx.save();ctx.beginPath();ctx.arc(ORB.x,ORB.y,ORB.r,0,Math.PI*2);ctx.clip();drawWorld();drawSnow();ctx.restore();drawGlass();ctx.restore();
@@ -233,7 +262,7 @@ function renderGlobeZoom(progress,opening){const t=ease(progress),scale=opening?
 }
 function drawInteriorBackground(alpha=1){ctx.save();ctx.globalAlpha=alpha;const g=ctx.createRadialGradient(400,180,20,400,220,560);g.addColorStop(0,'#315454');g.addColorStop(.55,'#1d3c3d');g.addColorStop(1,'#102827');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<48;i++){const x=(i*137+39)%W,y=(i*71+20)%H;ctx.fillStyle=`rgba(228,241,222,${.11+(i%4)*.04})`;ctx.fillRect(x,y,1.5,1.5)}const haze=ctx.createLinearGradient(0,H*.55,0,H);haze.addColorStop(0,'rgba(207,231,217,0)');haze.addColorStop(1,'rgba(171,211,195,.12)');ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);ctx.restore()}
 function drawInterior(scale,focus,alpha=1){drawInteriorBackground(alpha);ctx.save();ctx.translate(400-scale*focus.x,229-scale*focus.y);ctx.scale(scale,scale);ctx.globalAlpha=alpha;drawWorld();drawSnow();ctx.restore()}
-function draw(){ctx.clearRect(0,0,W,H);if(cameraState==='outside'||cameraState==='complete'){drawBackdrop();drawGlobe();return}if(cameraState==='shaking'){renderGlobeZoom(0,true);return}if(cameraState==='zoom-in'){renderGlobeZoom(Math.min(1,sequenceTime/1.8),true);return}if(cameraState==='playing'){const focus=iso(player.x,player.y);drawInterior(PLAY_SCALE,focus,1);drawDoorGuides();return}if(cameraState==='zoom-out'){renderGlobeZoom(Math.min(1,sequenceTime/1.8),false)}}
+function draw(){ctx.clearRect(0,0,W,H);if(cameraState==='outside'||cameraState==='complete'){drawBackdrop();drawGlobe();return}if(cameraState==='shaking'){renderGlobeZoom(0,true);return}if(cameraState==='zoom-in'){renderGlobeZoom(Math.min(1,sequenceTime/1.8),true);return}if(cameraState==='playing'){const focus=iso(player.x,player.y);drawInterior(playScale(),focus,1);drawDoorGuides();return}if(cameraState==='zoom-out'){renderGlobeZoom(Math.min(1,sequenceTime/1.8),false)}}
 function moveGuards(dt){
   const hidden = inBush() || isSheltered() || giftIsActive('cloak');
   for(const g of guards){
@@ -343,7 +372,7 @@ function movePlayer(dx,dy){
   }
   x += WORLD.cx;
   y += WORLD.cy;
-  const blocked = (!giftIsActive('boots') && affected({x,y},'gear')) || level.deliveries.some(([hx,hy])=>Math.hypot(x-hx-.5,y-hy-.5)<.66);
+  const blocked = (!giftIsActive('boots') && affected({x,y},'gear')) || level.deliveries.some(([hx,hy])=>Math.abs(x-hx-.8)<.62&&Math.abs(y-hy-.16)<.5);
   if(!blocked){
     player.x = x;
     player.y = y;

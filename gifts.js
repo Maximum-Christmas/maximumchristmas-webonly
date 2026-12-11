@@ -12,8 +12,8 @@ function prepareGifts(){
   const rand = seeded(level.seed + 811);
   const spawn = {x:player.spawnX,y:player.spawnY};
   const candidates = [];
-  for(let x=-2;x<=14;x++){
-    for(let y=-3;y<=12;y++){
+  for(let x=Math.floor(WORLD.cx-WORLD.radius);x<=WORLD.cx+WORLD.radius;x++){
+    for(let y=Math.floor(WORLD.cy-WORLD.radius);y<=WORLD.cy+WORLD.radius;y++){
       const point = {x,y};
       if(distance(point,{x:WORLD.cx,y:WORLD.cy})>WORLD.radius-1.7) continue;
       if(level.deliveries.some(([hx,hy])=>distance(point,{x:hx+.6,y:hy+.6})<2.2)) continue;

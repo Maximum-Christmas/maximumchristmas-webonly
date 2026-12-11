@@ -1,4 +1,5 @@
-const burrows = [{x:-.75,y:5.75},{x:12.75,y:3.25}];
+const BURROW_BASE = [{x:-.75,y:5.75},{x:12.75,y:3.25}];
+const burrows = BURROW_BASE.map(hole=>({...hole}));
 const zones = {
   exposed:'#ef6667', shove:'#efbb7a', ice:'#99def4', sticky:'#ee8cb8',
   windup:'#ffd271', freeze:'#a8ecff', marked:'#f6d78e', reverse:'#dda9ff',
@@ -79,8 +80,8 @@ const creatureActions = {
     foxCopies.push({...g,expires:nightTime+3});
   },
   train_elf(){
-    const track = {x:WORLD.cx,y:WORLD.cy-6.8};
-    addZone(track,'train',.46,.7,1.2,{x:WORLD.cx+6.75,y:WORLD.cy+4.2});
+    const k = WORLD.scale, track = {x:WORLD.cx,y:WORLD.cy-6.8*k};
+    addZone(track,'train',.46,.7,1.2,{x:WORLD.cx+6.75*k,y:WORLD.cy+4.2*k});
   },
   nutcracker(g){
     for(const other of guards){
@@ -155,7 +156,7 @@ function drawPowers(){
     ctx.beginPath();
     if(zone.end){
       const end = iso(zone.end.x,zone.end.y);
-      ctx.lineWidth = zone.radius*20;
+      ctx.lineWidth = zone.radius*20/WORLD.scale;
       ctx.moveTo(p.x,p.y);
       ctx.lineTo(end.x,end.y);
     }else{
@@ -168,15 +169,15 @@ function drawPowers(){
   if(guards.some(g=>g.kind==='snow_hare')){
     for(const hole of burrows){
       const p = iso(hole.x,hole.y);
-      ellipse(p.x,p.y,13,7,'#65e4d6');
-      ellipse(p.x,p.y,10,5,'#163631');
+      ellipse(p.x,p.y,13/WORLD.scale,7/WORLD.scale,'#65e4d6');
+      ellipse(p.x,p.y,10/WORLD.scale,5/WORLD.scale,'#163631');
     }
   }
   for(const [index,until] of ribbons){
     if(until<=nightTime) continue;
     const [x,y] = level.deliveries[index];
     const p = iso(x+.8,y+.8);
-    drawDiamond(p.x,p.y+8,15,8,'#bd4163','#ffd1db');
+    drawDiamond(p.x,p.y+8/WORLD.scale,15/WORLD.scale,8/WORLD.scale,'#bd4163','#ffd1db');
   }
   ctx.restore();
   for(const copy of foxCopies){
