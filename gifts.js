@@ -35,6 +35,9 @@ function prepareGifts(){
 function updateGiftHud(){
   $('#heldGift').textContent = equippedGift ? `R · ${equippedGift.name}` : 'Gift slot empty';
   $('#giftHint').textContent = equippedGift?.hint || 'Walk over a ribboned box to pick it up.';
+  const touchGift = $('#touchGift');
+  touchGift.hidden = !equippedGift;
+  touchGift.setAttribute('aria-label', equippedGift ? `Unwrap ${equippedGift.name}` : 'Unwrap gift');
   updateGiftTimer();
 }
 
@@ -58,7 +61,7 @@ function collectGift(){
   if(index<0) return;
   equippedGift = giftPickups.splice(index,1)[0].power;
   updateGiftHud();
-  showToast(`${equippedGift.name} acquired. Press R to unwrap.`);
+  showToast(`${equippedGift.name} acquired. ${touchMode?'Tap it to unwrap.':'Press R to unwrap.'}`);
 }
 
 function useGift(){

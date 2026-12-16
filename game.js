@@ -1,6 +1,14 @@
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const W = canvas.width, H = canvas.height;
+// Draw at the screen's real resolution (capped at 2x) so the game is sharp on phones and retina screens.
+// Everything still draws in the 800x470 layout; draw() applies the DPR scale each frame.
+const DPR = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
+// On a narrow display (phones) the play camera zooms in further so Santa stays thumb-sized.
+// viewZoom is 1 whenever the canvas is shown 640px wide or more, so desktop play is unchanged.
+let viewZoom = 1;
+new ResizeObserver(()=>{const w=canvas.clientWidth;if(w)viewZoom=Math.min(1.5,Math.max(1,640/w))}).observe(canvas);
 const ORB = { x: 400, y: 222, r: 203 };
 const WORLD = { cx: 6, cy: 4.5, radius: 10, sx: 12, sy: 7.2, ox: 382, oy: 209.4, scale: 1 };
 // Bigger worlds: from night 12 each night adds a house (night 12 has 4, night 24 has 16) and the
@@ -30,7 +38,7 @@ function prepareNight(night){
   }
   night._scale=k;
 }
-const playScale=()=>PLAY_SCALE*Math.sqrt(WORLD.scale);
+const playScale=()=>PLAY_SCALE*Math.sqrt(WORLD.scale)*viewZoom;
 function drawAt(at,draw){const k=WORLD.scale;if(k===1){draw();return}const p=iso(at.x,at.y);ctx.save();ctx.translate(p.x,p.y);ctx.scale(1/k,1/k);ctx.translate(-p.x,-p.y);draw();ctx.restore()}
 const palettes = {
   pine: ['#315344','#3b624d','#426c52','#28483d','#a8c2a5'],
@@ -56,9 +64,10 @@ function seasonToday(){const fake=urlParams.get('date');if(PREVIEW_MODE&&/^\d{4}
 function nightsOpen(){return Math.max(1,Math.min(24,Math.floor((seasonToday()-SEASON_START)/864e5)+1))}
 let openNights = nightsOpen();
 const tutorialStore = { seen(){try{return localStorage.getItem('maximumChristmasHowTo')==='1'}catch{return false}}, mark(){try{localStorage.setItem('maximumChristmasHowTo','1')}catch{}} };
+let touchMode = false; // on after the first touch on the page; turns on the on-screen controls
 let howOpen = false, howShownAt = 0, howSeenNow = false, coachStage = -1;
 const COACH = [`Use WASD or the arrow keys to move`,`Follow the glowing doorstep`,`Nice! Deliver the rest without being seen`];
-function setCoach(n){if(selectedDay!==1||n<=coachStage||n>2)return;coachStage=n;$('#statusText').textContent=COACH[n]}
+function setCoach(n){if(selectedDay!==1||n<=coachStage||n>2)return;coachStage=n;$('#statusText').textContent=n===0&&touchMode?'Drag on the left side of the screen to move':COACH[n]}
 let save = safeStore.get(), levels = [], level, selectedDay = 1, doneGifts = new Set();
 let player = {x:1,y:7.7,spawnX:1,spawnY:7.7}, keys = {}, guards = [], snow = [], decor = [], particles = [], houseLightOverrides = {};
 let lastFrame = 0, toastTimer, alertTotal = 0, missionWon = false, globeRotation = 0, worldTime = 0;
@@ -77,7 +86,7 @@ function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;ret
 function showToast(text){const el=$('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1700)}
 function initCalendar(){calendar.innerHTML='';for(const dow of ['S','M','T','W','T','F','S']){const h=document.createElement('span');h.className='cal-dow';h.textContent=dow;calendar.appendChild(h)}const lead=new Date(SEASON_START).getUTCDay();for(let i=0;i<lead;i++){const blank=document.createElement('span');blank.className='cal-blank';calendar.appendChild(blank)}for(let d=1;d<=24;d++){const b=document.createElement('button');b.className='cal-day';b.type='button';b.dataset.day=d;b.textContent=d;b.addEventListener('click',()=>loadDay(d));calendar.appendChild(b)}const xmas=document.createElement('span');xmas.className='cal-xmas';xmas.title='Christmas Day';xmas.innerHTML='25<span class="tiny-star">★</span>';calendar.appendChild(xmas);updateCalendar()}
 function updateCalendar(){calendar.querySelectorAll('.cal-day').forEach(b=>{const d=Number(b.dataset.day),played=save.done.includes(d),locked=d>openNights;b.className='cal-day'+(d===selectedDay?' current':played?' done':locked?' locked':'')+(d===openNights&&!locked?' today':'');b.disabled=locked;b.innerHTML=d+(played?'<span class="tiny-star">✓</span>':'');b.setAttribute('aria-label',`December ${d}${played?', delivered':locked?', opens on December '+d:', open'}`)});if(PREVIEW_MODE)$('#nightPreview').value=selectedDay}
-function setCameraState(state){cameraState=state;sequenceTime=0;$('#startCard').hidden=state!=='outside';$('#completeCard').hidden=state!=='complete';document.querySelector('.canvas-frame').classList.toggle('in-world',state==='playing');if(typeof feedbackPanel!=='undefined')feedbackPanel.setVisible(state!=='playing')}
+function setCameraState(state){cameraState=state;sequenceTime=0;updatePlayFull();$('#startCard').hidden=state!=='outside';$('#completeCard').hidden=state!=='complete';document.querySelector('.canvas-frame').classList.toggle('in-world',state==='playing');if(typeof feedbackPanel!=='undefined')feedbackPanel.setVisible(state!=='playing')}
 const creatureById = new Map(creatures.map(creature=>[creature.id,creature]));
 
 function buildPatrols(night){
@@ -133,7 +142,7 @@ function updateCreatureRoster(){
   $('#creatureArchive').replaceChildren(...archive.map(entry));
 }
 
-function loadDay(day){selectedDay=day;coachStage=-1;howOpen=false;$('#howCard').hidden=true;level=levels.find(l=>l.day===day);if(!level)return;prepareNight(level);setWorldScale(level._scale);doneGifts=new Set();alertTotal=0;missionWon=false;snowActive=false;houseLightOverrides={};player={x:level._spawn.x,y:level._spawn.y,spawnX:level._spawn.x,spawnY:level._spawn.y};guards=buildPatrols(level);resetPowers();prepareGifts();updateCreatureRoster();$('#burrowChip').hidden=!guards.some(g=>g.kind==='snow_hare');$('#dayStamp').textContent=String(day).padStart(2,'0');$('#nightCount').textContent=String(day).padStart(2,'0');$('#missionName').textContent=level.name;$('#giftCount').textContent=`0 / ${level.deliveries.length}`;$('#alertCount').textContent='0';$('#statusText').textContent=`Santa is inside ${level.globe}.`;$('#weatherChip').textContent=level.weather.toUpperCase();$('#noteCount').textContent=`${String(day).padStart(2,'0')} / 24`;$('#noteTitle').textContent=level.noteTitle;$('#noteText').textContent=level.note+(level.magicRule?' '+level.magicRule:'');$('#lightsChip').hidden=!level.lights&&!guards.some(g=>g.kind==='lamp_imp');$('#progressFill').style.width=`${day/24*100}%`;$('#completeText').textContent=`${level.deliveries.length} presents delivered in ${level.globe}.`;$('#startTitle').textContent=level.globe;$('#startCard .start-kicker').textContent=save.done.includes(day)?'ALREADY DELIVERED · PLAY AGAIN?':'A WORLD UNDER GLASS';if(save.done.includes(day))$('#statusText').textContent=day===openNights&&day<24?`Night ${day} is delivered. Night ${day+1} opens December ${day+1}.`:`You already delivered ${level.globe}.`;makeGlobe();setCameraState('outside');updateCalendar()}
+function loadDay(day){selectedDay=day;coachStage=-1;howOpen=false;$('#howCard').hidden=true;level=levels.find(l=>l.day===day);if(!level)return;prepareNight(level);setWorldScale(level._scale);doneGifts=new Set();alertTotal=0;missionWon=false;snowActive=false;houseLightOverrides={};player={x:level._spawn.x,y:level._spawn.y,spawnX:level._spawn.x,spawnY:level._spawn.y};guards=buildPatrols(level);resetPowers();prepareGifts();updateCreatureRoster();$('#burrowChip').hidden=$('#touchBurrow').hidden=!guards.some(g=>g.kind==='snow_hare');$('#dayStamp').textContent=String(day).padStart(2,'0');$('#nightCount').textContent=String(day).padStart(2,'0');$('#missionName').textContent=level.name;$('#giftCount').textContent=$('#touchGifts').textContent=`0 / ${level.deliveries.length}`;$('#alertCount').textContent='0';$('#statusText').textContent=`Santa is inside ${level.globe}.`;$('#weatherChip').textContent=level.weather.toUpperCase();$('#noteCount').textContent=`${String(day).padStart(2,'0')} / 24`;$('#noteTitle').textContent=level.noteTitle;$('#noteText').textContent=level.note+(level.magicRule?' '+level.magicRule:'');$('#lightsChip').hidden=$('#touchLights').hidden=!level.lights&&!guards.some(g=>g.kind==='lamp_imp');$('#progressFill').style.width=`${day/24*100}%`;$('#completeText').textContent=`${level.deliveries.length} presents delivered in ${level.globe}.`;$('#startTitle').textContent=level.globe;$('#startCard .start-kicker').textContent=save.done.includes(day)?'ALREADY DELIVERED · PLAY AGAIN?':'A WORLD UNDER GLASS';if(save.done.includes(day))$('#statusText').textContent=day===openNights&&day<24?`Night ${day} is delivered. Night ${day+1} opens December ${day+1}.`:`You already delivered ${level.globe}.`;makeGlobe();setCameraState('outside');updateCalendar()}
 function makeGlobe(){
   const rand = seeded(level.seed);
   snow = Array.from({length:78},()=>({x:ORB.x+(rand()*2-1)*ORB.r,y:ORB.y+(rand()*2-1)*ORB.r,r:rand()*1.8+.5,s:rand()*20+12,a:rand()*6.28}));
@@ -247,7 +256,7 @@ function drawWorld(){drawGround();
   const entities=[];giftPickups.forEach(pickup=>entities.push({z:pickup.x+pickup.y,draw:()=>drawAt(pickup,()=>drawGift(pickup))}));decor.forEach(d=>entities.push({z:d.x+d.y,draw:()=>drawAt(d,()=>d.kind==='tree'?drawTree(d):drawShrub(d))}));level.hiding.forEach(([x,y])=>entities.push({z:x+y+.1,draw:()=>drawAt({x,y},()=>drawShrub({x,y}))}));level.deliveries.forEach((g,i)=>entities.push({z:g[0]+g[1]+.9,draw:()=>drawHouse(g,i)}));level.deliveries.forEach((g,i)=>{if(!doneGifts.has(i))entities.push({z:g[0]+g[1]+.91,draw:()=>drawAt({x:g[0]+.8,y:g[1]+.8},()=>drawDoormat(g))})});level.hazards.forEach(h=>entities.push({z:h.at[0]+h.at[1]+.6,draw:()=>drawAt({x:h.at[0],y:h.at[1]},()=>drawHazard(h,worldTime))}));guards.forEach(g=>entities.push({z:g.x+g.y+.15,draw:()=>drawAt(g,()=>drawGuard(g))}));entities.push({z:player.x+player.y+.2,draw:()=>{ctx.save();if(giftIsActive('cloak'))ctx.globalAlpha*=.48;drawAt(player,drawSanta);ctx.restore()}});entities.sort((a,b)=>a.z-b.z).forEach(e=>e.draw())}
 function drawDoormat(g){const p=iso(g[0]+.8,g[1]+.8),pulse=.5+.5*Math.sin(worldTime*3);ctx.save();ctx.globalCompositeOperation='lighter';drawDiamond(p.x,p.y,17+pulse*3,9+pulse*1.5,`rgba(244,200,92,${.16+pulse*.14})`);ctx.restore();drawDiamond(p.x,p.y,12,6.4,`rgba(236,190,84,${.62+pulse*.3})`,`rgba(255,238,170,${.7+pulse*.3})`)}
 function nearestUndeliveredDoor(){let best=null,bd=Infinity;level.deliveries.forEach(([x,y],i)=>{if(doneGifts.has(i))return;const d=distance(player,{x:x+.8,y:y+.8});if(d<bd){bd=d;best={i,x:x+.8,y:y+.8,d}}});return best}
-function drawDoorGuides(){if(missionWon)return;const n=nearestUndeliveredDoor();if(!n)return;const s=iso(player.x,player.y),t=iso(n.x,n.y),sx=400+playScale()*(t.x-s.x),sy=229+playScale()*(t.y-s.y),m=34;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';if(n.d<DELIVER_RANGE){if(!(ribbons.get(n.i)>nightTime)){const txt=`Press ${DELIVER_KEY_LABEL} to deliver`;const fs=Math.round(12*Math.min(1.8,Math.max(1,W/(canvas.clientWidth||W)))),ph=fs+10,py=229-104/Math.sqrt(WORLD.scale)-ph;ctx.font=`700 ${fs}px 'DM Mono',monospace`;const w=ctx.measureText(txt).width+20;ctx.fillStyle='rgba(12,31,30,.82)';ctx.fillRect(400-w/2,py,w,ph);ctx.strokeStyle='#f1d184';ctx.lineWidth=1;ctx.strokeRect(400-w/2+.5,py+.5,w-1,ph-1);ctx.fillStyle='#fff0b4';ctx.fillText(txt,400,py+ph/2)}}else if(sx<m||sx>W-m||sy<m||sy>H-m){const dx=sx-400,dy=sy-229,k=Math.min((W/2-m)/Math.abs(dx||1e-6),(H/2-m)/Math.abs(dy||1e-6)),ax=400+dx*k,ay=229+dy*k,a=Math.atan2(dy,dx);ctx.translate(ax,ay);ctx.rotate(a);ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-9,-10);ctx.lineTo(-4,0);ctx.lineTo(-9,10);ctx.closePath();ctx.fillStyle='#f1d184';ctx.strokeStyle='#102e28';ctx.lineWidth=2;ctx.stroke();ctx.fill()}ctx.restore()}
+function drawDoorGuides(){if(missionWon)return;const n=nearestUndeliveredDoor();if(!n)return;const s=iso(player.x,player.y),t=iso(n.x,n.y),sx=400+playScale()*(t.x-s.x),sy=229+playScale()*(t.y-s.y),m=34;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';if(n.d<DELIVER_RANGE){if(!(ribbons.get(n.i)>nightTime)){const txt=touchMode?'Tap DELIVER':`Press ${DELIVER_KEY_LABEL} to deliver`;const fs=Math.round(12*Math.min(1.8,Math.max(1,W/(canvas.clientWidth||W)))),ph=fs+10,py=229-104*viewZoom/Math.sqrt(WORLD.scale)-ph;ctx.font=`700 ${fs}px 'DM Mono',monospace`;const w=ctx.measureText(txt).width+20;ctx.fillStyle='rgba(12,31,30,.82)';ctx.fillRect(400-w/2,py,w,ph);ctx.strokeStyle='#f1d184';ctx.lineWidth=1;ctx.strokeRect(400-w/2+.5,py+.5,w-1,ph-1);ctx.fillStyle='#fff0b4';ctx.fillText(txt,400,py+ph/2)}}else if(sx<m||sx>W-m||sy<m||sy>H-m){const dx=sx-400,dy=sy-229,k=Math.min((W/2-m)/Math.abs(dx||1e-6),(H/2-m)/Math.abs(dy||1e-6)),ax=400+dx*k,ay=229+dy*k,a=Math.atan2(dy,dx);ctx.translate(ax,ay);ctx.rotate(a);ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-9,-10);ctx.lineTo(-4,0);ctx.lineTo(-9,10);ctx.closePath();ctx.fillStyle='#f1d184';ctx.strokeStyle='#102e28';ctx.lineWidth=2;ctx.stroke();ctx.fill()}ctx.restore()}
 function drawSnow(){if(!snowActive)return;snow.forEach(f=>{ctx.fillStyle=`rgba(244,250,229,${.45+(f.r/4)})`;ctx.fillRect(f.x,f.y,f.r,f.r)})}
 function updateSnow(dt){if(!snowActive)return;snow.forEach(f=>{f.y+=f.s*dt;if(f.y>ORB.y+ORB.r)f.y=ORB.y-ORB.r;f.x+=Math.sin(worldTime*.8+f.a)*.12})}
 function drawGlass(){ctx.save();ctx.beginPath();ctx.arc(ORB.x,ORB.y,ORB.r,0,Math.PI*2);ctx.clip();const shine=ctx.createLinearGradient(ORB.x-ORB.r,ORB.y-ORB.r,ORB.x+ORB.r,ORB.y+ORB.r);shine.addColorStop(0,'rgba(230,247,244,.12)');shine.addColorStop(.22,'rgba(230,247,244,.025)');shine.addColorStop(.48,'rgba(255,255,255,0)');shine.addColorStop(.82,'rgba(191,231,230,.045)');shine.addColorStop(1,'rgba(203,236,230,.13)');ctx.fillStyle=shine;ctx.fillRect(ORB.x-ORB.r,ORB.y-ORB.r,ORB.r*2,ORB.r*2);ctx.strokeStyle='rgba(222,242,234,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(ORB.x-63,ORB.y-72,54,16,-.85,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.beginPath();ctx.arc(ORB.x,ORB.y,ORB.r,0,Math.PI*2);ctx.strokeStyle='rgba(223,244,234,.68)';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(ORB.x,ORB.y,ORB.r-4,3.55,5.18);ctx.strokeStyle='rgba(255,255,255,.36)';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#d8b768';ctx.fillRect(ORB.x-9,ORB.y-ORB.r+8,18,3)}
@@ -262,7 +271,7 @@ function renderGlobeZoom(progress,opening){const t=ease(progress),ps=playScale()
 }
 function drawInteriorBackground(alpha=1){ctx.save();ctx.globalAlpha=alpha;const g=ctx.createRadialGradient(400,180,20,400,220,560);g.addColorStop(0,'#315454');g.addColorStop(.55,'#1d3c3d');g.addColorStop(1,'#102827');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<48;i++){const x=(i*137+39)%W,y=(i*71+20)%H;ctx.fillStyle=`rgba(228,241,222,${.11+(i%4)*.04})`;ctx.fillRect(x,y,1.5,1.5)}const haze=ctx.createLinearGradient(0,H*.55,0,H);haze.addColorStop(0,'rgba(207,231,217,0)');haze.addColorStop(1,'rgba(171,211,195,.12)');ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);ctx.restore()}
 function drawInterior(scale,focus,alpha=1){drawInteriorBackground(alpha);ctx.save();ctx.translate(400-scale*focus.x,229-scale*focus.y);ctx.scale(scale,scale);ctx.globalAlpha=alpha;drawWorld();drawSnow();ctx.restore()}
-function draw(){ctx.clearRect(0,0,W,H);if(cameraState==='outside'||cameraState==='complete'){drawBackdrop();drawGlobe();return}if(cameraState==='shaking'){renderGlobeZoom(0,true);return}if(cameraState==='zoom-in'){renderGlobeZoom(Math.min(1,sequenceTime/1.8),true);return}if(cameraState==='playing'){const focus=iso(player.x,player.y);drawInterior(playScale(),focus,1);drawDoorGuides();return}if(cameraState==='zoom-out'){renderGlobeZoom(Math.min(1,sequenceTime/1.8),false)}}
+function draw(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);if(cameraState==='outside'||cameraState==='complete'){drawBackdrop();drawGlobe();return}if(cameraState==='shaking'){renderGlobeZoom(0,true);return}if(cameraState==='zoom-in'){renderGlobeZoom(Math.min(1,sequenceTime/1.8),true);return}if(cameraState==='playing'){const focus=iso(player.x,player.y);drawInterior(playScale(),focus,1);drawDoorGuides();return}if(cameraState==='zoom-out'){renderGlobeZoom(Math.min(1,sequenceTime/1.8),false)}}
 function moveGuards(dt){
   const hidden = inBush() || isSheltered() || giftIsActive('cloak');
   for(const g of guards){
@@ -316,6 +325,7 @@ function moveGuards(dt){
 function inBush(){return level.hiding.some(([x,y])=>Math.hypot(player.x-x,player.y-y)<.78)}
 function sendToSleigh(message){
   if(isSheltered()) return;
+  if(touchMode) try{navigator.vibrate?.(120)}catch{}
   alertTotal++;
   $('#alertCount').textContent = String(alertTotal);
   player.x = player.spawnX;
@@ -358,7 +368,7 @@ function detect(){
 }
 
 function updateGiftCount(){
-  $('#giftCount').textContent = `${doneGifts.size} / ${level.deliveries.length}`;
+  $('#giftCount').textContent = $('#touchGifts').textContent = `${doneGifts.size} / ${level.deliveries.length}`;
 }
 function deliver(){if(missionWon||cameraState!=='playing')return;for(let i=0;i<level.deliveries.length;i++){if(doneGifts.has(i))continue;const [x,y]=level.deliveries[i],door={x:x+.8,y:y+.8};if(distance(player,door)<DELIVER_RANGE){if(ribbons.get(i)>nightTime){showToast('The Gift Gnome tied this door shut.');return}doneGifts.add(i);updateGiftCount();particles.push({x:door.x,y:door.y,life:1});showToast('Present delivered!');if(doneGifts.size<level.deliveries.length)setCoach(2);if(doneGifts.size===level.deliveries.length){missionWon=true;coachStage=3;if(selectedDay<=openNights){save.done=[...new Set([...save.done,selectedDay])];safeStore.set(save);updateCalendar();}$('#statusText').textContent='All presents safe. Santa is heading home.';const nextBtn=$('#nextDayBtn'),nextOpen=selectedDay<24&&selectedDay+1<=openNights;nextBtn.disabled=selectedDay===24||!(nextOpen||PREVIEW_MODE);nextBtn.textContent=selectedDay===24?'THE WHOLE WORLD IS DELIVERED':nextOpen?'ON TO THE NEXT NIGHT  →':PREVIEW_MODE?'PREVIEW NEXT NIGHT  →':`NIGHT ${String(selectedDay+1).padStart(2,'0')} OPENS DECEMBER ${selectedDay+1}`;setCameraState('zoom-out')}return}}showToast('Get closer to a doorstep to deliver.')}
 function movePlayer(dx,dy){
@@ -378,8 +388,10 @@ function movePlayer(dx,dy){
     player.y = y;
   }
 }
-function update(dt){worldTime+=dt;updateSnow(dt);if(cameraState==='shaking'){sequenceTime+=dt;if(sequenceTime>.36)snowActive=true;if(sequenceTime>1.08)setCameraState('zoom-in');return}if(cameraState==='zoom-in'){sequenceTime+=dt;if(sequenceTime>=1.8){setCameraState('playing');$('#statusText').textContent=`Santa is inside ${level.globe}. Stay out of sight.`;setCoach(0)}return}if(cameraState==='zoom-out'){sequenceTime+=dt;if(sequenceTime>=1.8){setCameraState('complete');$('#statusText').textContent='The globe is quiet again. Santa made it out safely.'}return}if(cameraState!=='playing')return;const mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),my=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
-  const n = Math.hypot(mx,my) || 1;
+function update(dt){worldTime+=dt;updateSnow(dt);if(cameraState==='shaking'){sequenceTime+=dt;if(sequenceTime>.36)snowActive=true;if(sequenceTime>1.08)setCameraState('zoom-in');return}if(cameraState==='zoom-in'){sequenceTime+=dt;if(sequenceTime>=1.8){setCameraState('playing');$('#statusText').textContent=`Santa is inside ${level.globe}. Stay out of sight.`;setCoach(0)}return}if(cameraState==='zoom-out'){sequenceTime+=dt;if(sequenceTime>=1.8){setCameraState('complete');$('#statusText').textContent='The globe is quiet again. Santa made it out safely.'}return}if(cameraState!=='playing')return;let mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),my=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
+  if(!mx&&!my){const m=stickMove();mx=m.x;my=m.y}
+  // Keyboard diagonals normalize to full speed; a part-pushed stick walks slower.
+  const n = Math.max(1, Math.hypot(mx,my));
   const boots = giftIsActive('boots');
   const direction = !boots && affected(player,'reverse') ? -1 : 1;
   let speed = 2.5;
@@ -406,6 +418,31 @@ function update(dt){worldTime+=dt;updateSnow(dt);if(cameraState==='shaking'){seq
   particles=particles.filter(p=>p.life>0);particles.forEach(p=>p.life-=dt)}
 function beginNight(){if(cameraState!=='outside'||howOpen)return;if(!howSeenNow&&!tutorialStore.seen()){howOpen=true;howShownAt=performance.now();$('#startCard').hidden=true;$('#howKey').textContent=DELIVER_KEY_LABEL;$('#howCard').hidden=false;$('#howGotIt').focus();return}setCameraState('shaking')}
 let keyRepeating=false;
+// ---- Touch controls (phones and tablets) ----
+// Nothing here shows until the player touches the page, so mouse-and-keyboard play is unchanged.
+// A drag on the left half of the game moves Santa (a floating thumb stick); buttons on the right deliver,
+// unwrap the held gift, use a burrow and flip house lights. While a night is being played the game fills the screen.
+const STICK_RADIUS = 46, STICK_DEAD = .12;
+let stick = null; // {id, ox, oy, dx, dy} in CSS pixels while a finger is on the stick
+function enableTouch(){if(touchMode)return;touchMode=true;document.body.classList.add('touch-mode');$('#canvasLabel').textContent='Drag on the left side to move Santa. Tap Deliver at a glowing doorstep.';updatePlayFull();updateGiftHud()}
+window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')enableTouch()},{capture:true,passive:true});
+window.addEventListener('touchstart',enableTouch,{capture:true,passive:true,once:true});
+function updatePlayFull(){const full=touchMode&&['shaking','zoom-in','playing','zoom-out'].includes(cameraState);document.querySelector('.canvas-frame').classList.toggle('play-full',full);document.body.classList.toggle('playing-full',full);if(!full)releaseStick()}
+// The stick works in screen directions: push up and Santa walks up the screen. This turns a screen
+// vector into island x/y using the isometric axes (screen x = x-y, screen y = x+y, squashed by sy/sx).
+function stickMove(){if(!stick)return{x:0,y:0};const len=Math.hypot(stick.dx,stick.dy)/STICK_RADIUS;if(len<STICK_DEAD)return{x:0,y:0};const mag=Math.min(1,(len-STICK_DEAD)/(.7-STICK_DEAD)),sx=stick.dx/12,sy=stick.dy/7.2,wx=(sx+sy)/2,wy=(sy-sx)/2,wl=Math.hypot(wx,wy)||1;return{x:wx/wl*mag,y:wy/wl*mag}}
+// The + pad on the left shows where to push. A touch on or near it anchors the stick at its center, so it
+// works like a d-pad and lights the arms being pushed; a touch anywhere else on the left still floats a stick there.
+function drawStick(){const base=$('#stickBase'),pad=$('#dpad');pad.classList.remove('up','down','left','right');if(!stick){base.hidden=true;pad.classList.remove('active','away');return}pad.classList.toggle('active',!!stick.onPad);pad.classList.toggle('away',!stick.onPad);base.classList.toggle('on-dpad',!!stick.onPad);const len=Math.hypot(stick.dx,stick.dy);if(stick.onPad&&len>STICK_RADIUS*STICK_DEAD){if(stick.dy<-.38*len)pad.classList.add('up');if(stick.dy>.38*len)pad.classList.add('down');if(stick.dx<-.38*len)pad.classList.add('left');if(stick.dx>.38*len)pad.classList.add('right')}base.hidden=false;base.style.left=stick.ox+'px';base.style.top=stick.oy+'px';const k=len>STICK_RADIUS?STICK_RADIUS/len:1;$('#stickKnob').style.transform=`translate(${stick.dx*k}px,${stick.dy*k}px)`}
+function releaseStick(){stick=null;drawStick()}
+(()=>{const zone=$('#stickZone');
+  zone.addEventListener('pointerdown',e=>{if(stick||cameraState!=='playing')return;e.preventDefault();const r=zone.getBoundingClientRect(),p=$('#dpad').getBoundingClientRect(),px=p.left+p.width/2,py=p.top+p.height/2,onPad=Math.hypot(e.clientX-px,e.clientY-py)<p.width*.75,ox=onPad?px-r.left:e.clientX-r.left,oy=onPad?py-r.top:e.clientY-r.top;stick={id:e.pointerId,ox,oy,dx:e.clientX-r.left-ox,dy:e.clientY-r.top-oy,onPad};try{zone.setPointerCapture(e.pointerId)}catch{}drawStick()});
+  zone.addEventListener('pointermove',e=>{if(!stick||e.pointerId!==stick.id)return;const r=zone.getBoundingClientRect();stick.dx=e.clientX-r.left-stick.ox;stick.dy=e.clientY-r.top-stick.oy;drawStick()});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(type,e=>{if(stick&&e.pointerId===stick.id)releaseStick()});
+  const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(cameraState==='playing')fn()});
+  tap('#touchDeliver',deliver);tap('#touchGift',useGift);tap('#touchBurrow',useBurrow);tap('#touchLights',toggleNearbyHouseLight);
+  $('#touchExit').addEventListener('click',()=>{if(cameraState==='playing'||cameraState==='zoom-in'||cameraState==='shaking')loadDay(selectedDay)});
+})();
 function dismissHow(){if(!howOpen||keyRepeating||performance.now()-howShownAt<300)return;howOpen=false;howSeenNow=true;tutorialStore.mark();$('#howCard').hidden=true;document.activeElement?.blur?.();beginNight()}
 function frame(t){const dt=Math.min((t-lastFrame)/1000||0,.04);lastFrame=t;if(level){update(dt);draw()}requestAnimationFrame(frame)}
 window.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')keyRepeating=e.repeat;if(howOpen){if(e.key==='Enter'&&!e.target.closest?.('button')){e.preventDefault();dismissHow()}return;}if(e.target.closest?.('summary, select') || (e.target.closest?.('button') && ['Enter',' '].includes(e.key))) return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(cameraState==='outside'&&(e.key==='Enter'||e.key===' ')){beginNight();return}if(cameraState==='playing'&&e.key.toLowerCase()==='r'&&!e.repeat)useGift();if(cameraState==='playing'&&e.key.toLowerCase()==='q'&&!e.repeat)useBurrow();if(cameraState==='playing'&&e.key.toLowerCase()==='f')toggleNearbyHouseLight();if(cameraState==='playing'&&(e.key===' '||e.key.toLowerCase()==='e'||(e.key==='Enter'&&!e.repeat)))deliver()});window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Enter'||e.key===' ')keyRepeating=false});window.addEventListener('blur',()=>keys={});$('#startButton').addEventListener('click',beginNight);$('#howGotIt').addEventListener('click',dismissHow);
@@ -414,4 +451,4 @@ $('#nextDayBtn').addEventListener('click',()=>{if(selectedDay<24&&(selectedDay+1
 // A page left open past midnight picks up the new night.
 setInterval(()=>{const n=nightsOpen();if(n!==openNights){openNights=n;updateCalendar()}},60000);
 
-fetch('levels.json').then(r=>{if(!r.ok)throw new Error('Could not load levels.json');return r.json()}).then(data=>{levels=data;save.done=Array.isArray(save.done)?save.done:[];if(PREVIEW_MODE)$('#nightPreview').replaceChildren(...levels.map(night=>new Option(`Night ${String(night.day).padStart(2,'0')} · ${night.name}`,night.day)));else $('.night-preview').remove();initCalendar();let resume=1;while(resume<openNights&&save.done.includes(resume))resume++;loadDay(resume);requestAnimationFrame(frame)}).catch(err=>{ctx.fillStyle='#f6f2e8';ctx.font='16px sans-serif';ctx.fillText('Open this folder with a local web server to load levels.json.',185,225);console.error(err)});
+fetch('levels.json').then(r=>{if(!r.ok)throw new Error('Could not load levels.json');return r.json()}).then(data=>{levels=data;save.done=Array.isArray(save.done)?save.done:[];if(PREVIEW_MODE)$('#nightPreview').replaceChildren(...levels.map(night=>new Option(`Night ${String(night.day).padStart(2,'0')} · ${night.name}`,night.day)));else $('.night-preview').remove();initCalendar();let resume=1;while(resume<openNights&&save.done.includes(resume))resume++;loadDay(resume);requestAnimationFrame(frame)}).catch(err=>{ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#f6f2e8';ctx.font='16px sans-serif';ctx.fillText('Open this folder with a local web server to load levels.json.',185,225);console.error(err)});
