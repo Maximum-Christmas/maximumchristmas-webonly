@@ -66,3 +66,5 @@
 @media(max-width:560px){.intro p{font-size:14px}.stat-label{font-size:9px}.hud-chip{font-size:10px}.page-foot{font-size:10px}.cal-day,.cal-xmas{height:42px}.cal-day{font-size:13px}.night-preview select{font-size:16px;padding:10px}.start-hint{font-size:10px}.how-list{font-size:13px}}
 /* Portrait: center the + pad vertically in the space below the game (the game is 470/800 of the screen width, centered). */
 @media(orientation:portrait){.dpad{bottom:max(22px,calc(25vh - 14.6875vw - 58px));bottom:max(22px,env(safe-area-inset-bottom),calc(25dvh - 14.6875vw - 58px))}}
+/* Landscape: center the + pad vertically on the left edge of the screen. */
+@media(orientation:landscape){.dpad{bottom:calc(50vh - 58px);bottom:calc(50dvh - 58px)}}
