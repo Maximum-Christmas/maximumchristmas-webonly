@@ -68,3 +68,5 @@
 @media(orientation:portrait){.dpad{bottom:max(22px,calc(25vh - 14.6875vw - 58px));bottom:max(22px,env(safe-area-inset-bottom),calc(25dvh - 14.6875vw - 58px))}}
 /* Landscape: center the + pad vertically on the left edge of the screen. */
 @media(orientation:landscape){.dpad{bottom:calc(50vh - 58px);bottom:calc(50dvh - 58px)}}
+/* Phones: the top bar must fit the screen. If it is wider, iOS widens the whole page, and after rotating the full-screen play layer runs off the right edge. */
+@media(max-width:720px){.topbar{overflow-x:clip}.top-right .year{display:none}}@media(max-width:600px){.top-right{gap:6px}.wide-only,.top-right .sound-btn{display:none}}
