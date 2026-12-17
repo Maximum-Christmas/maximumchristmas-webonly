@@ -33,6 +33,7 @@ function useBurrow(){
     return;
   }
   Object.assign(player,burrows[1-entrance]);
+  sfx.burrow();
   glide = {x:0,y:0};
   showToast('Santa takes the long way underground.');
 }
@@ -117,6 +118,7 @@ function updatePowers(dt,paused=false){
       g.nextPower = nightTime+power.every;
       if(power.zone) addZone(g,power.zone,power.radius);
       creatureActions[g.kind]?.(g);
+      creatureVoice(g);
     }
     if(g.kind==='gingerbread' && nightTime>=g.nextPower){
       const index = nearestDoor(g,index=>doneGifts.has(index));
@@ -126,6 +128,8 @@ function updatePowers(dt,paused=false){
           doneGifts.delete(index);
           updateGiftCount();
           g.nextPower = nightTime+6;
+          sfx.stolen();
+          creatureVoice(g,'steal');
           showToast('The Gingerbread Scout stole a present!');
         }
       }

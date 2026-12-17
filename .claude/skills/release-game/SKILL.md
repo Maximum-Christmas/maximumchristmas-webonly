@@ -17,7 +17,7 @@ If you skip the Cloudflare deploy, the feedback copy keeps running the old build
 ## Steps
 
 1. **Check staging is ready.** In `../maxxmas-2026`, `git status` must be clean and pushed. Ask Matt which commit to release if it isn't obvious.
-2. **Sync.** Run `./sync-2026.sh`. It copies `index.html`, `style.css`, `game.js`, `creatures.js`, `powers.js`, `gifts.js`, `aerodrome.js` and `levels.json`. When the game gains a new file, add it to the list in `sync-2026.sh` first.
+2. **Sync.** Run `./sync-2026.sh`. It copies `index.html`, `style.css`, `game.js`, `creatures.js`, `powers.js`, `gifts.js`, `aerodrome.js`, `sound.js` and `levels.json`. When the game gains a new file, add it to the list in `sync-2026.sh` first.
 3. **Review the diff.** `git diff --stat` should show only game files. Check that it doesn't undo a change made only on this site, such as the 2025 links or the song bar.
 4. **Publish to GitHub Pages.** Commit as `Sync 2026 game: <what changed>` and push `main`. The site updates in about a minute.
 5. **Publish the feedback copy.** Run `npx wrangler deploy`. If it says "Not logged in", ask Matt to run `! npx wrangler login`. You can't log in for him.

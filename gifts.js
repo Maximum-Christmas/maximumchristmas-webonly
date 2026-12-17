@@ -61,6 +61,7 @@ function collectGift(){
   if(index<0) return;
   equippedGift = giftPickups.splice(index,1)[0].power;
   updateGiftHud();
+  sfx.pickup();
   showToast(`${equippedGift.name} acquired. ${touchMode?'Tap it to unwrap.':'Press R to unwrap.'}`);
 }
 
@@ -69,6 +70,7 @@ function useGift(){
   activeGift = equippedGift;
   equippedGift = null;
   giftUntil = nightTime+activeGift.duration;
+  sfx.unwrap();
   updateGiftHud();
   showToast(activeGift.hint);
 }

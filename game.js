@@ -86,7 +86,7 @@ function seeded(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;ret
 function showToast(text){const el=$('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1700)}
 function initCalendar(){calendar.innerHTML='';for(const dow of ['S','M','T','W','T','F','S']){const h=document.createElement('span');h.className='cal-dow';h.textContent=dow;calendar.appendChild(h)}const lead=new Date(SEASON_START).getUTCDay();for(let i=0;i<lead;i++){const blank=document.createElement('span');blank.className='cal-blank';calendar.appendChild(blank)}for(let d=1;d<=24;d++){const b=document.createElement('button');b.className='cal-day';b.type='button';b.dataset.day=d;b.textContent=d;b.addEventListener('click',()=>loadDay(d));calendar.appendChild(b)}const xmas=document.createElement('span');xmas.className='cal-xmas';xmas.title='Christmas Day';xmas.innerHTML='25<span class="tiny-star">★</span>';calendar.appendChild(xmas);updateCalendar()}
 function updateCalendar(){calendar.querySelectorAll('.cal-day').forEach(b=>{const d=Number(b.dataset.day),played=save.done.includes(d),locked=d>openNights;b.className='cal-day'+(d===selectedDay?' current':played?' done':locked?' locked':'')+(d===openNights&&!locked?' today':'');b.disabled=locked;b.innerHTML=d+(played?'<span class="tiny-star">✓</span>':'');b.setAttribute('aria-label',`December ${d}${played?', delivered':locked?', opens on December '+d:', open'}`)});if(PREVIEW_MODE)$('#nightPreview').value=selectedDay}
-function setCameraState(state){cameraState=state;sequenceTime=0;updatePlayFull();$('#startCard').hidden=state!=='outside';$('#completeCard').hidden=state!=='complete';document.querySelector('.canvas-frame').classList.toggle('in-world',state==='playing');if(typeof feedbackPanel!=='undefined')feedbackPanel.setVisible(state!=='playing')}
+function setCameraState(state){if(state!==cameraState){if(state==='shaking')sfx.shake();else if(state==='zoom-in')sfx.zoomIn();else if(state==='zoom-out')sfx.zoomOut()}cameraState=state;sequenceTime=0;updatePlayFull();$('#startCard').hidden=state!=='outside';$('#completeCard').hidden=state!=='complete';document.querySelector('.canvas-frame').classList.toggle('in-world',state==='playing');if(typeof feedbackPanel!=='undefined')feedbackPanel.setVisible(state!=='playing')}
 const creatureById = new Map(creatures.map(creature=>[creature.id,creature]));
 
 function buildPatrols(night){
@@ -186,7 +186,7 @@ function drawGround(){
 function drawTree(item){const p=iso(item.x,item.y),sc=item.scale;ctx.fillStyle='rgba(11,24,24,.35)';drawDiamond(p.x+5,p.y+5,12*sc,5*sc,'rgba(8,24,23,.35)');ctx.fillStyle='#765541';ctx.fillRect(p.x-2*sc,p.y-4*sc,4*sc,11*sc);for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(p.x,p.y-31*sc+j*7*sc);ctx.lineTo(p.x-11*sc+j*2*sc,p.y-10*sc+j*7*sc);ctx.lineTo(p.x+11*sc-j*2*sc,p.y-10*sc+j*7*sc);ctx.closePath();ctx.fillStyle=['#193c37','#235047','#2c5c48'][j];ctx.fill();ctx.strokeStyle='rgba(204,223,189,.23)';ctx.lineWidth=1;ctx.stroke()}ctx.fillStyle='#d5dcb7';ctx.fillRect(p.x-1,p.y-29*sc,2,2)}
 function drawShrub(item){const p=iso(item.x,item.y);drawDiamond(p.x,p.y,13,7,'rgba(7,24,21,.4)');ctx.fillStyle='#285740';ctx.fillRect(p.x-8,p.y-12,16,9);ctx.fillStyle='#39734d';ctx.fillRect(p.x-6,p.y-16,12,8);ctx.fillStyle='#bfd1ae';ctx.fillRect(p.x-5,p.y-17,4,2);ctx.fillStyle='#b8443a';ctx.fillRect(p.x+4,p.y-14,3,3)}
 function isHouseLit(index){if(nightTime<blackoutUntil)return false;if(Object.prototype.hasOwnProperty.call(houseLightOverrides,index))return houseLightOverrides[index];if(!level.lights)return true;const cfg=level.lights,cycle=cfg.cycleSeconds||8;return ((worldTime+index*(cfg.offsetSeconds||1.5))%cycle)<(cfg.litSeconds||4)}
-function toggleNearbyHouseLight(){if(!level.lights&&!guards.some(g=>g.kind==='lamp_imp')){showToast('No switchable lights in this globe.');return}let best=-1,bestDist=Infinity;level.deliveries.forEach(([x,y],i)=>{const d=distance(player,{x:x+.8,y:y+.8});if(d<bestDist){best=i;bestDist=d}});if(best<0||bestDist>(level.lights?.toggleDistance||1.8)){showToast('Move beside a house to reach its light switch.');return}houseLightOverrides[best]=!isHouseLit(best);showToast(houseLightOverrides[best]?'The porch lights flare on.':'The house goes dark.')}
+function toggleNearbyHouseLight(){if(!level.lights&&!guards.some(g=>g.kind==='lamp_imp')){showToast('No switchable lights in this globe.');return}let best=-1,bestDist=Infinity;level.deliveries.forEach(([x,y],i)=>{const d=distance(player,{x:x+.8,y:y+.8});if(d<bestDist){best=i;bestDist=d}});if(best<0||bestDist>(level.lights?.toggleDistance||1.8)){showToast('Move beside a house to reach its light switch.');return}houseLightOverrides[best]=!isHouseLit(best);sfx.light();showToast(houseLightOverrides[best]?'The porch lights flare on.':'The house goes dark.')}
 function drawHouse(g,index){const delivered=doneGifts.has(index),lit=isHouseLit(index),hx=.55,hy=.42,o=.09,H=14,R=11,u=1/WORLD.scale,cx=g[0]+.8,cy=g[1]+.16;const P=(dx,dy,z=0)=>{const q=iso(cx+dx,cy+dy);return{x:q.x,y:q.y-z*u}};const poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach((q,k)=>k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.8;ctx.stroke()}};const look=HOUSE_LOOKS[index%HOUSE_LOOKS.length],c=P(0,0);drawDiamond(c.x+2*u,c.y+3*u,(hx+hy)*WORLD.sx+4*u,(hx+hy)*WORLD.sy+2*u,'rgba(9,22,22,.38)');
 poly([P(-hx-o,0,H+R),P(hx+o,0,H+R),P(hx+o,-hy-o,H-2),P(-hx-o,-hy-o,H-2)],look.roofShade);
 const ch=P(-hx*.45,-hy*.45);ctx.fillStyle=look.trim;ctx.fillRect(ch.x-3*u,ch.y-(H+R+6)*u,6*u,(R+4)*u);ctx.fillStyle='#eef3ea';ctx.fillRect(ch.x-4*u,ch.y-(H+R+8)*u,8*u,3*u);
@@ -326,6 +326,7 @@ function inBush(){return level.hiding.some(([x,y])=>Math.hypot(player.x-x,player
 function sendToSleigh(message){
   if(isSheltered()) return;
   if(touchMode) try{navigator.vibrate?.(120)}catch{}
+  sfx.spotted();
   alertTotal++;
   $('#alertCount').textContent = String(alertTotal);
   player.x = player.spawnX;
@@ -361,6 +362,7 @@ function detect(){
     const dx=player.x-g.x, dy=player.y-g.y, d=Math.hypot(dx,dy);
     const sight=g.sight*lightBoost*markBoost;
     if(sight>0 && d<sight && (d<.1 || g.creature.behavior==='aerial' || (dx*g.dx+dy*g.dy)/d>.5)){
+      if(!isSheltered()) creatureVoice(g,'spot');
       sendToSleigh(`Spotted by ${g.creature.name}! Santa has a moment to regroup at the sleigh.`);
       return;
     }
@@ -370,7 +372,7 @@ function detect(){
 function updateGiftCount(){
   $('#giftCount').textContent = $('#touchGifts').textContent = `${doneGifts.size} / ${level.deliveries.length}`;
 }
-function deliver(){if(missionWon||cameraState!=='playing')return;for(let i=0;i<level.deliveries.length;i++){if(doneGifts.has(i))continue;const [x,y]=level.deliveries[i],door={x:x+.8,y:y+.8};if(distance(player,door)<DELIVER_RANGE){if(ribbons.get(i)>nightTime){showToast('The Gift Gnome tied this door shut.');return}doneGifts.add(i);updateGiftCount();particles.push({x:door.x,y:door.y,life:1});showToast('Present delivered!');if(doneGifts.size<level.deliveries.length)setCoach(2);if(doneGifts.size===level.deliveries.length){missionWon=true;coachStage=3;if(selectedDay<=openNights){save.done=[...new Set([...save.done,selectedDay])];safeStore.set(save);updateCalendar();}$('#statusText').textContent='All presents safe. Santa is heading home.';const nextBtn=$('#nextDayBtn'),nextOpen=selectedDay<24&&selectedDay+1<=openNights;nextBtn.disabled=selectedDay===24||!(nextOpen||PREVIEW_MODE);nextBtn.textContent=selectedDay===24?'THE WHOLE WORLD IS DELIVERED':nextOpen?'ON TO THE NEXT NIGHT  →':PREVIEW_MODE?'PREVIEW NEXT NIGHT  →':`NIGHT ${String(selectedDay+1).padStart(2,'0')} OPENS DECEMBER ${selectedDay+1}`;setCameraState('zoom-out')}return}}showToast('Get closer to a doorstep to deliver.')}
+function deliver(){if(missionWon||cameraState!=='playing')return;for(let i=0;i<level.deliveries.length;i++){if(doneGifts.has(i))continue;const [x,y]=level.deliveries[i],door={x:x+.8,y:y+.8};if(distance(player,door)<DELIVER_RANGE){if(ribbons.get(i)>nightTime){sfx.ribboned();showToast('The Gift Gnome tied this door shut.');return}doneGifts.add(i);updateGiftCount();particles.push({x:door.x,y:door.y,life:1});showToast('Present delivered!');if(doneGifts.size===level.deliveries.length)sfx.win();else sfx.deliver();if(doneGifts.size<level.deliveries.length)setCoach(2);if(doneGifts.size===level.deliveries.length){missionWon=true;coachStage=3;if(selectedDay<=openNights){save.done=[...new Set([...save.done,selectedDay])];safeStore.set(save);updateCalendar();}$('#statusText').textContent='All presents safe. Santa is heading home.';const nextBtn=$('#nextDayBtn'),nextOpen=selectedDay<24&&selectedDay+1<=openNights;nextBtn.disabled=selectedDay===24||!(nextOpen||PREVIEW_MODE);nextBtn.textContent=selectedDay===24?'THE WHOLE WORLD IS DELIVERED':nextOpen?'ON TO THE NEXT NIGHT  →':PREVIEW_MODE?'PREVIEW NEXT NIGHT  →':`NIGHT ${String(selectedDay+1).padStart(2,'0')} OPENS DECEMBER ${selectedDay+1}`;setCameraState('zoom-out')}return}}sfx.tooFar();showToast('Get closer to a doorstep to deliver.')}
 function movePlayer(dx,dy){
   let x = player.x + dx - WORLD.cx;
   let y = player.y + dy - WORLD.cy;
@@ -406,6 +408,7 @@ function update(dt){worldTime+=dt;updateSnow(dt);if(cameraState==='shaking'){seq
   }
   if(glide.x || glide.y) movePlayer(glide.x*dt,glide.y*dt);
   if(mx || my) setCoach(1);
+  updateSound(dt, !!(glide.x || glide.y) && !(affected(player,'ice') && !mx && !my));
   const paused = giftIsActive('pause');
   if(!paused) moveGuards(dt);
   updatePowers(dt,paused);

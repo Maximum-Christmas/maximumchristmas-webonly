@@ -69,4 +69,7 @@
 /* Landscape: center the + pad vertically on the left edge of the screen. */
 @media(orientation:landscape){.dpad{bottom:calc(50vh - 58px);bottom:calc(50dvh - 58px)}}
 /* Phones: the top bar must fit the screen. If it is wider, iOS widens the whole page, and after rotating the full-screen play layer runs off the right edge. */
-@media(max-width:720px){.topbar{overflow-x:clip}.top-right .year{display:none}}@media(max-width:600px){.top-right{gap:6px}.wide-only,.top-right .sound-btn{display:none}}
+@media(max-width:720px){.topbar{overflow-x:clip}.top-right .year{display:none}}@media(max-width:600px){.top-right{gap:6px}.wide-only{display:none}.top-right .sound-btn{padding:6px 9px}}
+.sound-btn{cursor:pointer;line-height:1}.sound-btn[aria-pressed="false"]{color:#9aa39c}
+.touch-top-right{display:flex;gap:8px}
+@media(max-width:360px){.topbar{padding:0 12px}.top-right{gap:4px}.past-link{padding:7px 8px;letter-spacing:.06em}.top-right .sound-btn{padding:6px 7px}}
