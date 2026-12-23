@@ -130,6 +130,18 @@ const sfx = {
   light(){ noise(.03,{f:3200, q:2, vol:.4}); tone(2400,.04,{type:'square', vol:.03, at:.01}); },
   step(){ noise(.08,{f:600+Math.random()*500, q:.9, vol:.09}); },
   toggle(){ tone(1200,.06,{type:'triangle', vol:.06}); },
+  // The Underglobe (underglobe.js)
+  crack(){ noise(.25,{f:3000, q:2, vol:.3}); tone(220,.4,{to:60, type:'triangle', vol:.12, at:.05}); noise(.6,{type:'lowpass', f:800, to:200, vol:.2, at:.15}); },
+  fall(){ tone(1400,3,{to:180, type:'sine', vol:.07, attack:.1}); noise(3,{f:500, to:1800, q:.6, vol:.08, attack:.5}); },
+  thud(){ tone(110,.3,{to:45, vol:.3}); noise(.2,{type:'lowpass', f:500, vol:.25}); },
+  jump(){ tone(380,.14,{to:760, type:'square', vol:.04, filter:{f:2200}}); },
+  blip(){ voice(300+Math.random()*200,.07,{from:pick(['a','e','o','u']), vol:.1}); },
+  stir(){ noise(.35,{type:'lowpass', f:500, to:900, vol:.2}); for(let i=0;i<4;i++) tone(300+Math.random()*400,.08,{to:900, vol:.05, at:.1+i*.07}); },
+  click(){ tone(1600,.03,{type:'square', vol:.04, filter:{f:3000}}); },
+  bonk(){ tone(240,.18,{to:120, type:'square', vol:.08, filter:{f:1400}}); noise(.08,{f:900, vol:.15}); },
+  quest(){ [784,988,1175,1568].forEach((f,i)=>tone(f,.3,{type:'square', vol:.05, at:i*.08, filter:{f:3000}})); sleighBells(.3,6,.04); },
+  pants(){ noise(.5,{f:1500, to:5000, q:.5, vol:.2}); [523,659,784,1047,1319].forEach((f,i)=>tone(f,.18,{type:'square', vol:.05, at:.2+i*.06, filter:{f:2600}})); },
+  pop(){ tone(300,.2,{to:900, vol:.14}); noise(.15,{f:2500, vol:.12}); },
   // Night 24: a longer, bigger shake, then a fanfare as Santa's Palace comes into view.
   bigShake(){ sfx.shake(); for(let i=0;i<6;i++) noise(.08,{f:2500+Math.random()*3500, q:3, vol:.13, at:.85+i*.12}); tone(98,1.5,{type:'triangle', vol:.07, attack:.3, vib:3}); },
   palace(){ noise(1.6,{f:250, to:2600, q:.7, vol:.1, attack:.7});

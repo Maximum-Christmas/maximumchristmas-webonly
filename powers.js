@@ -207,7 +207,7 @@ const PALACE = {
   towers:[{x:-4.2,y:-1,r:.78,h:66,roof:30},{x:-1,y:-4.2,r:.78,h:66,roof:30},{x:-4.2,y:3.1,r:.7,h:46,roof:24},{x:3.1,y:-4.2,r:.7,h:46,roof:24}],
   spire:{x:-2.6,y:-2.6,r:.85,h:112,roof:40},
   canes:[{x:3.7,y:-1.5},{x:-1.5,y:3.7}],
-  giant:{x:.7,y:.7}, courtyard:{x:.5,y:.5,r:3.2},
+  giant:{x:.7,y:.7}, courtyard:{x:.5,y:.5,r:3.2}, pond:1.3,
   clear:7.2 // houses and trees keep this far from the island center
 };
 // Grow the whole layout together: footprints by PALACE_SIZE, heights a little less so it stays squat.
@@ -218,7 +218,7 @@ const MINI = {speed:1.55, life:9, max:3, every:3.2, range:10, firstAt:4, windup:
 let finale = null;
 
 function resetFinale(){
-  finale = level?.finale ? {nextThrow:MINI.firstAt, windupAt:-1, minis:[], puffs:[], face:1} : null;
+  finale = level?.finale ? {nextThrow:MINI.firstAt, windupAt:-1, minis:[], puffs:[], face:1, pondArmed:true} : null;
 }
 const palaceAt = (p) => ({x:WORLD.cx+p.x, y:WORLD.cy+p.y});
 function finaleBlocks(x,y){
@@ -253,6 +253,10 @@ function updateFinale(dt,paused){
   finale.puffs = finale.puffs.filter(p=>(p.t+=dt)<.6);
   if(paused) return;
   const giant = palaceAt(PALACE.giant), hidden = finaleHidden();
+  // The Snow Giant stands in a frozen pond. Walk onto it and the ice gives way (see underglobe.js).
+  const toGiant = distance(player,giant);
+  if(toGiant>PALACE.pond+.9) finale.pondArmed = true;
+  if(finale.pondArmed && toGiant<PALACE.pond){ enterUnderglobe(); return; }
   finale.face = player.x-player.y >= giant.x-giant.y ? 1 : -1;
   const live = finale.minis.filter(m=>m.state!=='melting').length;
   if(finale.windupAt<0 && nightTime>=finale.nextThrow && !hidden && live<MINI.max && distance(giant,player)<MINI.range){
@@ -371,6 +375,13 @@ function drawFinaleGround(){
   ctx.strokeStyle='rgba(232,194,100,.75)';ctx.lineWidth=1.6/WORLD.scale*2;ctx.beginPath();ctx.ellipse(q.x,q.y,rx,ry,0,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(q.x,q.y,rx*.62,ry*.62,0,0,Math.PI*2);ctx.stroke();
   for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(q.x+Math.cos(a)*rx*.62,q.y+Math.sin(a)*ry*.62);ctx.lineTo(q.x+Math.cos(a)*rx,q.y+Math.sin(a)*ry);ctx.stroke()}
+  // the giant's frozen pond, with cracks that glint to invite a closer look
+  const gq = iso(WORLD.cx+PALACE.giant.x,WORLD.cy+PALACE.giant.y), prx = Math.SQRT2*PALACE.pond*WORLD.sx, pry = Math.SQRT2*PALACE.pond*WORLD.sy;
+  ellipse(gq.x,gq.y,prx,pry,'rgba(150,214,236,.8)');
+  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.2/WORLD.scale*2;ctx.beginPath();ctx.ellipse(gq.x,gq.y,prx,pry,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle=`rgba(40,70,90,${.45+.25*Math.sin(worldTime*3)})`;ctx.lineWidth=.9/WORLD.scale*2;ctx.beginPath();
+  for(const [a,l] of [[.3,.9],[1.9,.8],[2.9,.95],[4.4,.85],[5.5,.7]]){ctx.moveTo(gq.x+Math.cos(a)*prx*.45,gq.y+Math.sin(a)*pry*.45);ctx.lineTo(gq.x+Math.cos(a+.25)*prx*l*.75,gq.y+Math.sin(a+.25)*pry*l*.75);ctx.lineTo(gq.x+Math.cos(a)*prx*l,gq.y+Math.sin(a)*pry*l)}
+  ctx.stroke();
   for(const m of finale.minis){
     if(m.state!=='flying') continue;
     const p = iso(m.land.x,m.land.y), pulse = .5+.5*Math.sin(worldTime*14);
