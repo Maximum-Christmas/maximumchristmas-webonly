@@ -2335,20 +2335,20 @@
       {
         "route": [
           [
-            3.5,
-            2.0
+            2.4,
+            1.0
           ],
           [
-            8.6,
-            2.0
+            9.6,
+            1.0
           ],
           [
-            8.6,
-            5.8
+            9.6,
+            8.0
           ],
           [
-            3.5,
-            5.8
+            2.4,
+            8.0
           ]
         ],
         "speed": 1.05,
@@ -2358,20 +2358,20 @@
       {
         "route": [
           [
-            5.0,
-            3.0
+            9.4,
+            6.6
           ],
           [
-            7.8,
-            3.0
+            11.2,
+            6.6
           ],
           [
-            7.8,
-            5.3
+            11.2,
+            8.6
           ],
           [
-            5.0,
-            5.3
+            9.4,
+            8.6
           ]
         ],
         "speed": 0.75,
@@ -2397,8 +2397,8 @@
       {
         "type": "all",
         "at": [
-          6.0,
-          4.0
+          9.8,
+          2.0
         ]
       }
     ],
@@ -2409,7 +2409,8 @@
       "visionMultiplier": 1.35,
       "toggleDistance": 1.9
     },
-    "magicRule": "Every strange thing from the earlier globes breaks loose at once.",
-    "magicType": "all_magic"
+    "magicRule": "Every strange thing from the earlier globes breaks loose at once. In the courtyard of Santa's Palace, the Snow Giant throws little snowmen. They chase Santa nose-first until they melt. Hide, and they lose him.",
+    "magicType": "all_magic",
+    "finale": true
   }
 ]

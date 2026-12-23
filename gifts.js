@@ -17,6 +17,7 @@ function prepareGifts(){
       const point = {x,y};
       if(distance(point,{x:WORLD.cx,y:WORLD.cy})>WORLD.radius-1.7) continue;
       if(level.deliveries.some(([hx,hy])=>distance(point,{x:hx+.6,y:hy+.6})<2.2)) continue;
+      if(level.finale && distance(point,{x:WORLD.cx,y:WORLD.cy})<PALACE.clear-1) continue;
       if(distance(point,spawn)<1.6 || burrows.some(hole=>distance(point,hole)<1.6)) continue;
       if(level.hiding.some(([hx,hy])=>distance(point,{x:hx,y:hy})<1.5)) continue;
       candidates.push(point);

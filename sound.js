@@ -130,6 +130,11 @@ const sfx = {
   light(){ noise(.03,{f:3200, q:2, vol:.4}); tone(2400,.04,{type:'square', vol:.03, at:.01}); },
   step(){ noise(.08,{f:600+Math.random()*500, q:.9, vol:.09}); },
   toggle(){ tone(1200,.06,{type:'triangle', vol:.06}); },
+  // Night 24: a longer, bigger shake, then a fanfare as Santa's Palace comes into view.
+  bigShake(){ sfx.shake(); for(let i=0;i<6;i++) noise(.08,{f:2500+Math.random()*3500, q:3, vol:.13, at:.85+i*.12}); tone(98,1.5,{type:'triangle', vol:.07, attack:.3, vib:3}); },
+  palace(){ noise(1.6,{f:250, to:2600, q:.7, vol:.1, attack:.7});
+    [[523,0],[659,.18],[784,.36],[1047,.6],[784,.95],[1047,1.15],[1319,1.35]].forEach(([f,at])=>{ tone(f,.55,{type:'triangle', vol:.09, at:.9+at}); tone(f/2,.55,{vol:.05, at:.9+at}); });
+    sleighBells(1.2,10,.05); sleighBells(2.4,8,.045); },
 };
 
 // Each creature's call. 'power' plays when it uses its power, 'idle' now and then for creatures
@@ -173,6 +178,9 @@ const creatureVoices = {
   clockwork_bear(){ for(let i=0;i<3;i++) tone(300+i*40,.08,{type:'square', vol:.05, filter:{f:2000}, at:i*.12}); voice(85,.6,{to:70, from:'o', vol:.2, at:.35, vib:12, vibRate:18}); },
   window_ghost(){ voice(420,1.3,{to:310, from:'o', into:'u', vol:.13, vib:9, vibRate:4, attack:.4}); },
   gingerbread(why){ if(why==='spot') voice(600,.15,{to:800, from:'e', vol:.14}); else { noise(.1,{f:1800, q:1, vol:.14}); noise(.1,{f:1600, q:1, vol:.13, at:.14}); voice(500,.15,{from:'o', into:'u', vol:.12, at:.3}); } },
+  // The finale's Snow Giant grunts as it throws; its little snowmen squeak when they land and when they catch Santa.
+  snow_giant(){ voice(78,.5,{to:62, from:'o', into:'u', vol:.24, vib:6, attack:.04}); noise(.5,{f:500, to:2400, q:.8, vol:.16, at:.25}); },
+  mini_snowman(why){ if(why==='land'){ noise(.12,{type:'lowpass', f:700, vol:.24}); voice(880,.1,{to:1100, from:'i', vol:.08, at:.08}); } else { voice(950,.09,{to:1250, from:'i', into:'e', vol:.13}); voice(1150,.12,{to:900, from:'e', vol:.12, at:.1}); } },
   winter_dragon(){ voice(70,1.1,{to:55, from:'a', into:'o', vol:.24, vib:14, vibRate:21, attack:.1}); noise(1.2,{type:'lowpass', f:500, to:1800, vol:.18, attack:.2, at:.35}); },
 };
 
